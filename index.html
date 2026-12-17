@@ -169,6 +169,41 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;appearance:none}
 }
 
 
+
+html{height:auto;min-height:100%;overflow-y:auto;scroll-padding:72px 0 calc(var(--navRoom,96px) + 48px + var(--keyboardRoom,0px))}
+body{height:auto;min-height:100dvh;overflow:visible;padding-bottom:0}
+body:has(dialog[open]){overflow:visible}
+html:has(dialog[open]){overflow:hidden}
+main::after{display:block;content:"";height:calc(var(--navRoom,96px) + max(64px,env(safe-area-inset-bottom,0px)) + var(--keyboardRoom,0px));pointer-events:none}
+dialog[open]{position:fixed;top:calc(var(--visibleTop,0px) + 10px);bottom:auto;margin:0 auto;max-height:calc(var(--visibleHeight,100dvh) - 20px - env(safe-area-inset-bottom,0px));padding:18px 18px 30px;overflow-y:auto;scroll-padding:16px;-webkit-overflow-scrolling:touch}
+@supports (height:100dvh){dialog[open]{top:calc(var(--visibleTop,0px) + min(6dvh,24px));max-height:calc(var(--visibleHeight,100dvh) - min(12dvh,48px) - env(safe-area-inset-bottom,0px))}}
+#panel{min-width:0}
+#suggestions,.vlist,#ordering{max-height:min(42dvh,320px);padding-bottom:10px;scroll-padding-bottom:12px;-webkit-overflow-scrolling:touch}
+#suggestions button,.vlist button{white-space:normal;height:auto;min-height:46px;flex-shrink:0}
+.example{margin-top:18px}
+.example pre{font-size:12px;line-height:1.6}
+.measureGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:8px}
+.measureGrid label{font-size:13px;min-width:0}
+.waypoint{position:relative;padding:0 0 58px 48px}
+.waypoint:last-child{padding-bottom:0}
+.trail{padding-top:18px}
+.waypoint article{margin:0;position:relative;z-index:1;border:1px solid var(--tint);padding:13px;background:linear-gradient(155deg,var(--glow),var(--surface) 65%)}
+.waypoint h3{font-size:20px;letter-spacing:-.65px;margin:6px 0 2px}
+.waypoint.flip{padding-left:0;padding-right:48px}
+.station{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-weight:800;background:var(--accent);box-shadow:0 0 0 4px var(--tint);z-index:2}
+.flip .station{left:auto;right:0}
+.waypoint:last-child .station{background:#ffdc86}
+.trailPath{position:absolute;width:calc(100% - 34px);left:17px;top:auto;bottom:-17px;height:75px;margin:0;pointer-events:none;overflow:visible}
+.flip .trailPath{transform:scaleX(-1)}
+.waypoint:not(:last-child)::before{content:"";position:absolute;top:18px;bottom:56px;left:16px;border-left:3px dotted var(--strong)}
+.waypoint.flip:not(:last-child)::before{left:auto;right:16px}
+.moments{display:flex;gap:6px;margin:12px 0 0}
+.moments button{flex:1;max-width:50%;padding:0;overflow:hidden;border-radius:10px}
+.moments img{width:100%;aspect-ratio:3/4;display:block;object-fit:cover}
+.waypoint .link{padding-left:0}
+@media(max-width:370px){.waypoint{padding-left:41px}.waypoint.flip{padding-right:41px;padding-left:0}.waypoint article{padding:10px}.measureGrid{gap:6px}}
+
+
 </style>
 <header><span><i></i> Repbook</span><small id=date></small><button aria-label="Settings" class="gear" onclick="go(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 18h10m5 0h3M3 12h11m5 0h2"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="16.5" cy="12" r="2.4"/><circle cx="15.5" cy="18" r="2.4"/></svg></button></header><div id=rest></div><p hidden id="storage" role="status">Browser storage is unavailable. Export a backup in Settings before closing.</p><main></main><nav></nav>
 
@@ -209,10 +244,9 @@ function prepare(data){
     data.pulloverUpdate=true
   }
   document.documentElement.dataset.theme=data.theme
-  setupTemplates(data)
+  setupTemplates(data);newUpper(data);setupBody(data)
   return data
 }
-prepare(d)
 function selectTheme(index){
   d.theme=themes[index][0]
   document.documentElement.dataset.theme=d.theme
@@ -236,7 +270,7 @@ function btn(label,action,c=''){return '<button class="'+c+'" onclick="'+action+
 function blank(){return ['','',false,null,false]}
 function defaultExercise(n){return [n,[blank(),blank(),blank()],0]}
 function cloneList(ex,reset=false){
-  return ex.map(([n,sets,id])=>[n,sets.map(([w,r,done,t,warm,started,seconds])=>[w,r,reset?false:done,Number.isInteger(t)&&t>=0&&t<=3600?t:null,warm===true,!reset&&Number.isSafeInteger(started)?started:null,!reset&&Number.isInteger(seconds)&&seconds>=0&&seconds<=3600?seconds:null]),Number.isSafeInteger(id)&&id>0?id:0])
+  return ex.map(([n,sets,id])=>[n,sets.map(([w,r,done,t,warm,started,seconds,meta])=>[w,r,reset?false:done,Number.isInteger(t)&&t>=0&&t<=3600?t:null,warm===true,!reset&&Number.isSafeInteger(started)?started:null,!reset&&Number.isInteger(seconds)&&seconds>=0&&seconds<=3600?seconds:null,!reset&&Array.isArray(meta)&&meta.length===5&&meta.every(x=>typeof x==='string')&&/^([1-9]\d*|W)$/i.test(meta[1])&&meta.slice(2).every(x=>Number.isFinite(+x))?meta:null]),Number.isSafeInteger(id)&&id>0?id:0])
 }
 function normalizeLinks(ex){
   const taken=new Set()
@@ -413,7 +447,7 @@ function exerciseList(){
           ${draft?'':btn('✓','check('+i+','+j+')',ok?'yes':'')}
         </div>`
       }).join('')}
-      <div class="row"><span class="sub accent" id="max${i}">${estimatedLine(sets)}</span>${btn('＋ Set','change('+i+',1)','link accent')}</div>
+      <div class="row"><span class="sub accent" id="max${i}">${liftSummary(name,sets)}</span>${btn('＋ Set','change('+i+',1)','link accent')}</div>
       <div class="lifttools">${btn('Replace','addExercise('+i+')','link')}
        ${id?btn('Unlink','unlink('+i+')','link accent'):btn('Superset','pair('+i+')','link accent')}
        ${btn('Remove','removeEx('+i+')','link danger')}</div></article>`
@@ -423,7 +457,7 @@ function exerciseList(){
 function updateSet(i,j,k,v){
   const list=editing().ex[i][1]
   list[j][k]=v;persist()
-  $('#max'+i).textContent=estimatedLine(list)
+  $('#max'+i).textContent=liftSummary(editing().ex[i][0],list)
 }
 function setOptions(i,j){
   const s=editing().ex[i][1][j]
@@ -578,7 +612,7 @@ function moveRow(i,j){
 function historyExercise(ex,i){
   const [name,sets]=ex[i]
   return `<div class="logLift"><b>${esc(name)}</b> · ${group(name)}
-    <span class="sub accent">${[groupInfo(ex,i),estimatedLine(sets)].filter(Boolean).join(' · ')}</span>
+    <span class="sub accent">${[groupInfo(ex,i),liftSummary(name,sets)].filter(Boolean).join(' · ')}</span>
     ${sets.map((s,j)=>`<div class="logrow"><span>${s[4]?'<span class="warm">Warm-up</span>':'Set '+(j+1)}</span><b>${esc(s[0])} × ${esc(s[1])}</b><span>${estimate(s)?fmt(estimate(s))+' lb':'—'}</span><small>${(s[6]??s[3])!=null?restLabel(s[6]??s[3]):'—'}</small></div>`).join('')}</div>`
 }
 function maxTable(){
@@ -630,19 +664,21 @@ else if(page===5)html=profile()
 else if(page===6)html=calendar()
 else if(page===7)html=importPage()
 else if(page===8)html=album()
+else if(page===10)html=measurements()
+else if(page===11)html=journey()
 else if(page===2){
 let names=[...new Set(h.flatMap(w=>w.ex.filter(e=>e[1].some(z=>!z[4])).map(e=>e[0])))]
 if(!names.includes(choice))choice=names[0]
 let pts=h.flatMap(w=>{let s=w.ex.filter(e=>e[0]===choice).flatMap(e=>e[1]).filter(z=>!z[4]);return s.length?[[w.t,Math.max(...s.map(z=>+z[0]))]]:[]}).reverse()
-html='<h1>Progress</h1><div class=tools>'+btn('Progress photos','allPhotos()')+btn('My goals','go(4)')+'</div>'+checkInCard()+'<h2>Heaviest set</h2>'+(pts.length?btn(esc(choice)+' ▾','progressSearch()','wide')+chart(pts,true):'<p>Complete a workout to track your lifting records.</p>')+maxTable()+'<div class=row><h2>Bodyweight</h2>'+btn('＋ Log weight','weigh()','link accent')+'</div>'+chart(d.b,false)
-}else html='<h1>Settings</h1>'+themeSettings()+'<h2>Rest timer</h2><article>Rest after each set<select onchange="d.sec=+this.value;save();document.querySelector(&quot;a[download]&quot;).href=backupLink()">'+[0,30,60,90,120,180,240,300].map(s=>'<option value='+s+' '+(s===d.sec?'selected':'')+'>'+(s?clock(s):'Off')+'</option>').join('')+'</select></article><h2>Workout data</h2>'+btn('Import workouts from text','go(7)','wide')+'<p>Logs, routines, goals and preferences are saved in this browser. Export a backup before clearing data. Photos stay separate and are not included.</p><a download="Repbook.json" href="'+backupLink()+'">Export backup</a><p>Restore a Repbook backup<input type=file accept=".json" onchange="restore(this.files[0])"></p>'
+html='<h1>Progress</h1><div class=tools>'+btn('Progress photos','allPhotos()')+btn('My goals','go(4)')+'</div>'+checkInCard()+bodyCard()+ratioCard()+'<h2>Heaviest set</h2>'+(pts.length?btn(esc(choice)+' ▾','progressSearch()','wide')+chart(pts,true):'<p>Complete a workout to track your lifting records.</p>')+maxTable()+'<div class=row><h2>Bodyweight</h2>'+btn('＋ Log weight','weigh()','link accent')+'</div>'+chart(d.b,false)
+}else html='<h1>Settings</h1>'+themeSettings()+'<h2>Rest timer</h2><article>Rest after each set<select onchange="d.sec=+this.value;save();document.querySelector(&quot;a[download]&quot;).href=backupLink()">'+[0,30,60,90,120,180,240,300].map(s=>'<option value='+s+' '+(s===d.sec?'selected':'')+'>'+(s?clock(s):'Off')+'</option>').join('')+'</select></article><h2>Workout data</h2>'+btn('Import CSV / TXT','go(7)','wide')+'<div class="tools">'+btn('Export CSV','downloadLog(&quot;csv&quot;)','wide')+btn('Export TXT','downloadLog(&quot;txt&quot;)','wide')+'</div>'+'<p>Logs, routines, goals and preferences are saved in this browser. Export a backup before clearing data. Photos stay separate and are not included.</p><a download="Repbook.json" href="'+backupLink()+'">Export backup</a><p>Restore a Repbook backup<input type=file accept=".json" onchange="restore(this.files[0])"></p>'
 $('main').innerHTML=html;tick()
 if(page===6)setupScroll()
-if(page===8)hydratePhotos()
+if(page===8||page===11)hydratePhotos()
 if(page===5&&avatar)$('#face').src=avatar
 }
-function chart(p,pr){if(!p.length)return '<p>Log your first weigh-in to start a trend.</p>';let v=p.map(x=>x[1]),hi=Math.max(...v),lo=Math.min(...v),xy=v.map((x,i)=>[v.length===1?150:6+i*288/(v.length-1),95-85*(x-lo)/(hi-lo||1)])
-return '<article><strong>'+(pr?hi:v.at(-1))+' lb</strong> <small>'+(pr?'Personal record':'Latest')+'</small><svg viewBox="0 0 300 105"><polyline points="'+xy.join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2"/>'+xy.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/>').join('')+'</svg>'+p.slice(-5).reverse().map(([t,w])=>'<div class=row><small>'+day(t)+'</small>'+w+' lb</div>').join('')+'</article>'}
+function chart(p,pr,unit='lb'){if(!p.length)return '<p>Log your first weigh-in to start a trend.</p>';let v=p.map(x=>x[1]),hi=Math.max(...v),lo=Math.min(...v),xy=v.map((x,i)=>[v.length===1?150:6+i*288/(v.length-1),95-85*(x-lo)/(hi-lo||1)])
+return '<article><strong>'+(pr?hi:v.at(-1))+' '+unit+'</strong> <small>'+(pr?'Personal record':'Latest')+'</small><svg viewBox="0 0 300 105"><polyline points="'+xy.join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2"/>'+xy.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/>').join('')+'</svg>'+p.slice(-5).reverse().map(([t,w])=>'<div class=row><small>'+day(t)+'</small>'+w+' '+unit+'</div>').join('')+'</article>'}
 const dialog=$('#sheet'), field=$('#entry')
 let onAccept
 function showPanel({title,detail='',action='OK',cancel='Cancel',input='',initial='',danger=false,extra='',accept}){
@@ -769,7 +805,7 @@ function navigation(){
  ['Goals',4,'M5 21V4m0 1c5-6 9 5 15-1v10c-6 6-10-5-15 1'],
  ['Progress',2,'M3 4v16h18M6 15l5-6 4 3 6-8'],
  ['Profile',5,'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0Z']
- ].map(([label,n,path])=>btn(icon(path)+label,'go('+n+')',page===n||n===1&&[6,7].includes(page)?'on':'')).join('')
+ ].map(([label,n,path])=>btn(icon(path)+label,'go('+n+')',page===n||n===2&&[8,10,11].includes(page)||n===1&&[6,7].includes(page)?'on':'')).join('')
 }
 
 
@@ -846,7 +882,7 @@ function historyList(records){
   }).join('')
 }
 function historyPage(){
-  return '<div class="row"><h1>History</h1>'+btn('Import text','go(7)','link accent')+'</div>'+
+  return '<div class="row"><h1>History</h1>'+btn('Import CSV / TXT','go(7)','link accent')+'</div>'+
     btn('Open calendar','openCalendar()','wide main')+
     (d.h.length?historyList(d.h):'<p>Finish a workout or import a text log to see your sessions here.</p>')
 }
@@ -855,17 +891,260 @@ function historyPage(){
 
 const sample='2026-12-01 | Push\nBench Press: 185 x 8, 195 x 5\nTriceps Pushdown: 60 x 12\n\n2026-12-03 | Pull\nLat Pullover: 70 x 10, 70 x 9'
 let pending=[]
+
+const strongHeader='Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,RPE'
+const strongDemo=strongHeader+'\n2026-12-01 17:15:00,"Upper",1h 10m,"Bench Press (Barbell)",W,95.0,8.0,0,0.0,\n2026-12-01 17:15:00,"Upper",1h 10m,"Bench Press (Barbell)",1,185.0,6.0,0,0.0,'
+const strongNames=new Map(Object.entries({
+ 'Bench Press (Barbell)':'Bench Press','Incline Bench Press (Dumbbell)':'Incline Dumbbell Press','Incline Bench Press (Barbell)':'Incline Bench Press',
+ 'Bench Press (Dumbbell)':'Dumbbell Bench Press','Overhead Press (Barbell)':'Overhead Press','Deadlift (Barbell)':'Deadlift',
+ 'Lat Pulldown (Cable)':'Lat Pulldown','Seated Row (Cable)':'Seated Cable Row','Reverse Fly (Dumbbell)':'Rear Delt Fly',
+ 'Bicep Curl (Barbell)':'Barbell Curl','Goblet Squat (Kettlebell)':'Goblet Squat','Romanian Deadlift (Barbell)':'Romanian Deadlift',
+ 'Bent Over One Arm Row (Dumbbell)':'Single Arm Dumbbell Row','Pull Up':'Pull-Up','Lateral Raise (Dumbbell)':'Lateral Raise',
+ 'Bicep Curl (Dumbbell)':'Dumbbell Curl','Squat (Barbell)':'Back Squat','Triceps Pushdown (Cable - Straight Bar)':'Triceps Pushdown',
+ 'Hammer Curl (Dumbbell)':'Hammer Curl','Bent Over Row (Barbell)':'Barbell Row','Triceps Extension (Cable)':'Cable Triceps Extension',
+ 'Incline Curl (Dumbbell)':'Incline Dumbbell Curl','Face Pull (Cable)':'Face Pull','Reverse Curl (Barbell)':'Reverse Curl','Lateral Raise (Cable)':'Cable Lateral Raise'
+}))
+for(const [from,to] of strongNames)aliases.set(key(from),to)
+for(const [n,g] of [['JM Press','Triceps'],['Hanging Leg Raise','Core'],['Hanging Knee Raise','Core'],['Russian Twist (weighted)','Core'],['Skullcrusher (Dumbbell)','Triceps'],['Chest Fly (Band)','Chest'],['Pullover (Machine)','Back']])known.set(key(n),g)
+function csvRow(line,sep){
+  const fields=[]
+  let part='',quoted=false
+  for(let i=0;i<line.length;i++){
+    const c=line[i]
+    if(c==='"'){
+      if(quoted&&line[i+1]==='"'){part+='"';i++}
+      else quoted=!quoted
+    }else if(c===sep&&!quoted){fields.push(part.trim());part=''}
+    else part+=c
+  }
+  if(quoted)return []
+  return fields.concat(part.trim())
+}
+function strongTime(t){
+  const dt=new Date(t)
+  return iso(t)+' '+[dt.getHours(),dt.getMinutes(),dt.getSeconds()].map(pad).join(':')
+}
+function durationText(seconds){
+  const n=Math.round(seconds||0)
+  return [Math.floor(n/3600)+'h',Math.floor(n/60)%60+'m',n%60+'s'].filter(v=>v[0]!=='0').join(' ')||'0s'
+}
+function strongKey(w){return strongTime(w.t)+'|'+key(w.name)}
+function parseStrong(text){
+  const lines=text.trim().split(/\r\n?|\n/)
+  const sep=lines[0].includes('\t')?'\t':','
+  const hasHeader=csvRow(lines[0],sep).map(key).join(',')===strongHeader.toLowerCase()
+  const sessions=new Map(),issues=[]
+  for(let i=hasHeader?1:0;i<lines.length;i++){
+    if(!lines[i].trim())continue
+    const parts=csvRow(lines[i],sep)
+    const [stamp,name,time,movement,order,weight,reps,distance,seconds,rpe]=parts
+    const t=new Date((stamp||"").replace(' ','T')).getTime()
+    const length=time?.match(/^(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?$/i)
+    if(parts.length!==10||!Number.isFinite(t)||strongTime(t)!==stamp||!name||!time||!length||!movement||!/^([1-9]\d*|W)$/i.test(order)||!valid([weight,reps])||![distance,seconds,rpe].every(z=>Number.isFinite(+z))){
+      issues.push('Line '+(i+1)+' · Check date, duration, set order, pounds and reps.');continue
+    }
+    const duration=(+length[1]||0)*3600+(+length[2]||0)*60+(+length[3]||0)
+    const id=strongKey({name,t})
+    if(!sessions.has(id))sessions.set(id,{t,name,duration,ex:[]})
+    const w=sessions.get(id),n=canonical(movement)
+    if(w.duration!==duration){issues.push('Line '+(i+1)+' · Session duration changed.');continue}
+    let e=w.ex.find(x=>x[0]===n)
+    if(!e){e=[n,[],0];w.ex.push(e)}
+    e[1].push([String(+weight),String(+reps),true,null,order.toUpperCase()==='W',null,null,[movement,order,distance,seconds,rpe]])
+  }
+  const seen=new Set(d.h.map(strongKey))
+  const fresh=[...sessions.values()].filter(w=>!seen.has(strongKey(w)))
+  return {fresh,issues,duplicates:sessions.size-fresh.length}
+}
+function parseLog(raw){
+  const s=raw.replace(/^\uFEFF/,'').trim()
+  if(/^"?Date"?[,\t]\s*"?Workout Name"?[,\t]/i.test(s)||/^"?\d{4}-\d\d-\d\d \d\d:\d\d:\d\d"?[,\t]/.test(s))return parseStrong(s)
+  return parseLegacy(s)
+}
+function strongText(){
+  const lines=[strongHeader]
+  function quoted(v){
+    const text=String(v).replace(/[\r\n]+/g,' ').replace(/"/g,'""')
+    return '"'+(/^\s*[=+@-]/.test(text)?"'":'')+text+'"'
+  }
+  for(const w of [...d.h].sort((a,b)=>a.t-b.t))for(const [name,sets] of w.ex){
+    let i=0
+    for(const s of sets){
+      const meta=s[7],n=meta?.[0]||[...strongNames].find(x=>x[1]===name)?.[0]||name
+      const order=s[4]?'W':++i
+      lines.push([strongTime(w.t),quoted(w.name),durationText(w.duration),quoted(n),meta?.[1]||order,+s[0],+s[1],meta?.[2]??0,meta?.[3]??0,meta?.[4]??''].join(','))
+    }
+  }
+  return lines.join('\r\n')
+}
+function downloadLog(ext){
+  const a=document.createElement('a')
+  a.download='Repbook-workouts.'+ext
+  a.href=URL.createObjectURL(new Blob([strongText()],{type:ext==='csv'?'text/csv':'text/plain'}))
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
 function importPage(){
   pending=[]
   return `<div class="row"><h1>Import</h1>${btn('History','go(1)','link accent')}</div>
-  <p>Choose a .txt file or paste your log. Start each workout with a date and name. Use pounds × reps, separated by commas. For bodyweight use 0 lb.</p>
-  <pre>${sample}</pre><a download="Repbook-example.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(sample)}">Download example .txt</a><br><br>
-  <details><summary>Other supported formats</summary><p>Dates can also use MM/DD/YYYY. For CSV or tab-separated text, use these five columns in order.</p><pre>Date,Workout,Exercise,Weight,Reps
-2026-12-01,Push,Bench Press,185,8</pre></details>
-  <label class="file btn wide">Choose text file<input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" onchange="readText(this)"></label>
-  <textarea id="raw" aria-label="Workout text" rows="8" placeholder="Paste workouts here" oninput="clearPreview()"></textarea>
-  ${btn('Preview workouts','previewImport()','wide main')}<div id="preview" aria-live="polite"></div>`
+  <p>Choose a Strong export or paste its contents below. CSV and TXT use the same ten columns. Weights are in pounds. W marks a warm-up.</p>
+  <label class="file btn wide">Choose CSV or TXT<input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" onchange="readText(this)"></label>
+  <textarea id="raw" aria-label="Workout text" rows="6" placeholder="Paste Strong rows here" oninput="clearPreview()"></textarea>
+  ${btn('Preview workouts','previewImport()','wide main')}
+  <details class="example"><summary>Strong format example</summary><pre>${esc(strongDemo)}</pre><a download="Repbook-example.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(strongDemo)}">Download example</a><p>Older five-column and Repbook text logs still work.</p></details>
+  <div id="preview" aria-live="polite"></div>`
 }
+
+
+function newUpper(data){
+  if(data.upperRefresh)return
+  const i=data.r.findIndex(r=>r[0].trim().toLowerCase()==='upper')
+  const at=i<0?data.r.length:i
+  if(!data.folders.includes('Upper / Lower'))data.folders.push('Upper / Lower')
+  const ex=[
+    ['Bench Press',3,5,180],['Barbell Row',3,8,120],
+    ['Incline Dumbbell Press',3,8,120],['Lat Pulldown',3,10,90],
+    ['Lateral Raise',3,12,60],['Dumbbell Curl',2,10,0,1],['Triceps Pushdown',2,12,75,1]
+  ].map(([n,count,reps,timer,sup])=>[n,Array.from({length:count},()=>['',String(reps),false,timer,false]),sup||0])
+  data.plans[at]={folder:'Upper / Lower',ex}
+  data.r[at]=['Upper',...ex.map(e=>e[0])]
+  data.upperRefresh=true
+}
+const sites=['Chest','Left arm','Right arm','Waist','Shoulders','Neck','Hips','Left forearm','Right forearm','Left thigh','Right thigh','Left calf','Right calf']
+let measureIndex=0
+function setupBody(data){
+  if(data.measureUnit!=='cm')data.measureUnit='in'
+  if(!Array.isArray(data.measures))data.measures=[]
+  data.measures=data.measures.filter(r=>r&&typeof r.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&Number.isFinite(localDate(r.date))&&Array.isArray(r.values)).map(r=>({date:r.date,values:sites.map((_,i)=>Number.isFinite(r.values[i])&&r.values[i]>0?r.values[i]:null)})).sort((a,b)=>a.date.localeCompare(b.date))
+}
+function asUnit(cm){return round(dataUnit()==='in'?cm/2.54:cm)}
+function dataUnit(){return d.measureUnit}
+function changeUnit(unit){d.measureUnit=unit;save();render()}
+function pickMeasure(i){measureIndex=i;render()}
+function measureForm(index=-1){
+  const row=d.measures[index],unit=dataUnit()
+  const stamp=row?.date||iso(now())
+  showPanel({title:row?'Edit measurements':'Log measurements',detail:'Enter circumferences in '+(unit==='in'?'inches':'centimeters')+'. Blank fields on a new entry leave existing measurements untouched.',
+    action:'Save measurements',
+    extra:`<label>Date<input id="measureDate" type="date" ${row?'disabled':''} value="${stamp}"></label><div class="measureGrid">${sites.map((name,i)=>`<label>${name} (${unit})<input id="tape${i}" inputmode="decimal" placeholder="—" value="${row?.values[i]?asUnit(row.values[i]):''}"></label>`).join('')}</div>
+    ${row?btn('Delete this entry','deleteMeasure('+index+')','link danger wide'):''}`,
+    accept:()=>{
+      const date=$('#measureDate').value
+      if(!Number.isFinite(readDate(date))||date>iso(now()))return 'Select today or an earlier date.'
+      const old=d.measures.find(r=>r.date===date)
+      const values=sites.map((_,i)=>{
+        const v=$('#tape'+i).value.trim().replace(',','.')
+        if(!v)return row?null:(old?.values[i]||null)
+        if(row?.values[i]&&asUnit(row.values[i])===+v)return row.values[i]
+        return +v*(unit==='in'?2.54:1)
+      })
+      if(values.some(v=>v!==null&&(!Number.isFinite(v)||v<=0)))return 'Use positive numbers or leave fields blank.'
+      if(!values.some(Boolean))return 'Enter at least one measurement.'
+      if(old)old.values=values
+      else d.measures.push({date,values})
+      d.measures.sort((a,b)=>a.date.localeCompare(b.date))
+      if(!values[measureIndex])measureIndex=values.findIndex(Boolean)
+      save();render()
+    }})
+}
+function deleteMeasure(i){
+  ask('Delete measurements?','Remove the measurements for '+d.measures[i].date+'?','Delete entry',()=>{
+    d.measures.splice(i,1);save();render()
+  })
+}
+function measurements(){
+  const unit=dataUnit(),i=measureIndex,points=d.measures.filter(m=>m.values[i]).map(m=>[localDate(m.date),asUnit(m.values[i])])
+  let change=points.length?round(points.at(-1)[1]-points[0][1]):0
+  return `<div class="row"><h1>Measurements</h1>${btn('Back','go(2)','link accent')}</div>
+   <div class="range">${['in','cm'].map(u=>`<button class="${unit===u?'active':''}" onclick="changeUnit('${u}')">${u==='cm'?'Centimeters':'Inches'}</button>`).join('')}</div>
+   ${btn('＋ Log measurements','measureForm()','wide main')}
+   <h2>Trends</h2><select aria-label="Measurement to chart" onchange="pickMeasure(this.selectedIndex)">${options(sites,sites[i])}</select>
+   ${points.length?chart(points,false,unit)+(points.length>1?'<p>'+(change>0?'+':'')+change+' '+unit+' since '+iso(points[0][0])+'.</p>':''):'<p>Log your '+sites[i].toLowerCase()+' measurement to start this chart.</p>'}
+   <h2>Measurement log</h2>
+   ${d.measures.map((r,j)=>`<article><div class="row"><b>${r.date}</b>${btn('Edit','measureForm('+j+')','link accent')}</div>
+     ${r.values.map((v,k)=>v?`<div class="row hair"><span>${sites[k]}</span><b>${asUnit(v)} ${unit}</b></div>`:'').join('')}</article>`).reverse().join('')}`
+}
+function bodyCard(){
+  const latest=d.measures.at(-1)
+  return `<article><div class="row"><b>Body measurements</b>${btn('Open ›','go(10)','link accent')}</div>
+    ${latest?'<small>Last entry · '+latest.date+'</small><div class="pills">'+latest.values.map((v,i)=>v?'<span class="pill">'+sites[i]+' '+asUnit(v)+' '+dataUnit()+'</span>':'').join('')+'</div>':'<small>Track chest, arms, waist and more.</small>'}
+    ${btn('＋ Log measurements','measureForm()','wide')}</article>`
+}
+function relativeData(){
+  const lifts=new Map()
+  for(const w of d.h)for(const [name,sets] of w.ex){
+    const n=canonical(name)
+    if(!isCompound(n))continue
+    for(const s of sets)if(!s[4]&&(bodyLift(n)||+s[0]>0))lifts.set(n,Math.max(lifts.get(n)||0,+s[0]))
+  }
+  return lifts
+}
+function bodyLift(n){return /pull[- ]?up|chin[- ]?up|dip/i.test(n)&&!/assisted/i.test(n)}
+function isCompound(n){
+  return !/assisted|pushdown|pullover|straight arm|upright row/i.test(n)&&(/bench press|chest press|floor press|squat|deadlift|overhead press|military press|shoulder press|arnold press|leg press|pulldown|\brow\b|lunge|hip thrust|step-up/i.test(n)||bodyLift(n))
+}
+function ratio(n,weight){
+  const bw=d.b.at(-1)?.[1]
+  if(!bw||!isCompound(n)||weight==null||!Number.isFinite(+weight)||+weight<0)return ''
+  return ((+weight/bw)+(bodyLift(n)?1:0)).toFixed(2)+'× BW'
+}
+function ratioCard(){
+  const bw=d.b.at(-1)?.[1]
+  const lifts=relativeData()
+  return `<article><div class="row"><b>Strength by bodyweight</b>${btn('Log weight','weigh()','link accent')}</div>
+    ${bw?`<p>Best working set ÷ latest bodyweight (${fmt(bw)} lb). Dips and pull-ups include bodyweight plus added load. Other lifts use the weight entered.</p>
+      ${[...lifts].map(([n,weight])=>`<div class="row hair"><div class="grow">${esc(n)}<small class="sub">${bodyLift(n)?'BW + ':''}${fmt(weight)} lb</small></div><b class="accent">${ratio(n,weight)}</b></div>`).join('')||'<small>Record a compound lift to see your first ratio.</small>'}`:'<p>Log your bodyweight to see how much you lift relative to it.</p>'}</article>`
+}
+function liftSummary(n,sets){
+  const loads=sets.filter(s=>!s[4]&&valid(s)).map(s=>+s[0])
+  return [estimatedLine(sets),loads.length?ratio(n,Math.max(...loads)):''].filter(Boolean).join(' · ')
+}
+
+
+function journey(){
+  const groups=new Map()
+  for(const [index,id] of photos.entries()){
+    const m=id.slice(0,7)
+    if(!groups.has(m))groups.set(m,[])
+    groups.get(m).push({id,index})
+  }
+  const stops=[...groups.entries()].reverse()
+  return `<div class="row"><h1>My journey</h1>${btn('Gallery','allPhotos()','link accent')}</div>
+    <article class="hero"><span class="upper">Progress photos</span><div class="row"><strong>${stops.length} months</strong><b>${photos.length} photos</b></div>
+    <p>${photos.length?'Follow the trail from your first check-in. Tap a photo to open it.':'Add your first monthly photo to start your trail.'}</p>
+    ${photoButton(monthKey(now()))}</article>
+    <div class="trail">${stops.map(([m,items],i)=>{
+      const sorted=items.slice().reverse()
+      const picks=sorted.length<=3?sorted:[sorted[0],sorted[Math.floor(sorted.length/2)],sorted.at(-1)]
+      const count=d.h.filter(w=>monthKey(w.t)===m).length
+      const bw=d.b.filter(b=>monthKey(b[0])===m).at(-1)?.[1]
+      const flip=i%2===1
+      return `<div class="waypoint ${flip?'flip':''}">
+        <div class="station">${i+1}</div>
+        <article><div class="upper">${i===stops.length-1?'Latest check-in':i===0?'Starting point':'Check-in '+(i+1)}</div>
+        <h3>${monthName(localDate(m+'-01'))}</h3>
+        <small>${count} workouts${bw?' · '+fmt(bw)+' lb':''}</small>
+        <div class="moments">${picks.map(({id,index},k)=>`<button aria-label="Open photo ${k+1} from ${m}" onclick="viewPhoto(${index})"><img loading="lazy" data-photo="${id}" alt="Monthly progress"></button>`).join('')}</div>
+        <button class="link accent" onclick="showPhotos('${m}')">View month · ${items.length} photo${items.length===1?'':'s'} ›</button></article>
+        ${i<stops.length-1?`<svg aria-hidden="true" class="trailPath" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 V9 C0 70 100 14 100 100" stroke="var(--strong)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8" fill="none" vector-effect="non-scaling-stroke"/></svg>`:''}
+      </div>`
+    }).join('')}</div>`
+}
+function setupViewport(){
+  if(typeof window==='undefined')return
+  const style=document.documentElement.style,nav=$('nav'),vv=window.visualViewport
+  const adjust=()=>{
+    style.setProperty('--navRoom',Math.ceil(nav.getBoundingClientRect().height)+'px')
+    style.setProperty('--visibleHeight',Math.floor(vv?.height||window.innerHeight)+'px')
+    style.setProperty('--visibleTop',Math.round(vv?.offsetTop||0)+'px')
+    style.setProperty('--keyboardRoom',Math.max(0,window.innerHeight-(vv?.height||window.innerHeight))+'px')
+  }
+  adjust()
+  if(window.ResizeObserver)new ResizeObserver(adjust).observe(nav)
+  window.addEventListener('resize',adjust)
+  vv?.addEventListener('resize',adjust)
+  vv?.addEventListener('scroll',adjust)
+}
+
 function clearPreview(){pending=[];$('#preview').innerHTML=''}
 async function readText(input){
   const file=input.files[0]
@@ -888,7 +1167,7 @@ function readDate(s){
   return Number.isFinite(t)&&iso(t)===str?t:NaN
 }
 function signature(w){return JSON.stringify([iso(w.t),key(w.name),w.ex.map(([x,s])=>[key(canonical(x)),s.map(z=>[+z[0],+z[1]])])])}
-function parseLog(raw){
+function parseLegacy(raw){
   const rows=[],issues=[],csv=new Map()
   let current=null,exercise=''
   function create(t,name){
@@ -946,11 +1225,11 @@ function parseLog(raw){
 function previewImport(){
   const {fresh,issues,duplicates}=parseLog($('#raw').value)
   pending=issues.length?[]:fresh
-  $('#preview').innerHTML=`<h2>Review import</h2><p>${fresh.length} new workouts · ${duplicates} duplicates skipped</p>`+
+  $('#preview').innerHTML=`<h2>Review import</h2><p>${fresh.length} new workouts · ${fresh.reduce((a,w)=>a+w.ex.reduce((b,e)=>b+e[1].length,0),0)} sets · ${duplicates} duplicates skipped</p>`+
     (issues.length?'<p class="danger">Fix these lines and preview again. Nothing has been imported.</p><pre>'+esc(issues.slice(0,12).join('\n'))+'</pre>':'')+
     (pending.length?btn('Import '+pending.length+' workout'+(pending.length===1?'':'s'),'commitImport()','main wide'):'')+
-    fresh.map(w=>`<article><b>${esc(w.name)}</b> · ${iso(w.t)}${badges(w.ex.map(e=>e[0]))}
-    ${w.ex.map(([x,s])=>'<p>'+esc(x)+' · '+s.map(z=>esc(z[0])+' × '+esc(z[1])).join(', ')+'</p>').join('')}</article>`).join('')
+    fresh.map(w=>`<article><b>${esc(w.name)}</b> · ${strongTime(w.t)} · ${durationText(w.duration)}${badges(w.ex.map(e=>e[0]))}
+    ${w.ex.map(([x,s])=>'<p>'+esc(x)+' · '+s.map(z=>(z[4]?'W ':'')+esc(z[0])+' × '+esc(z[1])).join(', ')+'</p>').join('')}</article>`).join('')
   if($('#preview').scrollIntoView)$('#preview').scrollIntoView({block:'start'})
 }
 function commitImport(){
@@ -1146,7 +1425,7 @@ async function takePictures(input,face){
     await pictures('readwrite',store=>{images.forEach((data,i)=>store.put(data,face?'avatar':m+'-'+stamp+'-'+i))})
     await loadPictures()
     if(!face&&page===8){photoMonth=m;galleryFilter=m}
-    if([5,8].includes(page))render()
+    if([5,8,11].includes(page))render()
   }catch{notice('Could not save the photo. Open in a browser with storage enabled and try a JPEG or PNG.')}
   finally{input.disabled=false;label.removeAttribute('aria-busy');label.firstChild.textContent=old}
 }
@@ -1159,14 +1438,14 @@ async function hydratePhotos(){
 }
 function removePhoto(id){
   ask(id==='avatar'?'Remove profile photo?':'Remove progress photo?','This removes this copy from Repbook on this device.','Remove photo',()=>{
-    pictures('readwrite',store=>store.delete(id)).then(loadPictures).then(()=>{if([5,8].includes(page))render()}).catch(()=>notice('Could not remove photo.'))
+    pictures('readwrite',store=>store.delete(id)).then(loadPictures).then(()=>{if([5,8,11].includes(page))render()}).catch(()=>notice('Could not remove photo.'))
   })
 }
 async function viewPhoto(i){
   const id=photos[i]
   try{
     const data=await pictures('readonly',store=>store.get(id))
-    if(!data||page!==8)return
+    if(!data||![8,11].includes(page))return
     showPanel({title:monthName(localDate(id.slice(0,7)+'-01')),action:'Done',extra:`<img class="photoLarge" alt="Progress photo"><div class="row"><a id="photoLink" download="Repbook-${id}.jpg">Save JPEG</a><button type="button" class="link danger" id="deletePicture">Remove</button></div>`})
     $('.photoLarge').src=data;$('#photoLink').href=data;$('#deletePicture').onclick=()=>removePhoto(id)
   }catch{notice('Could not load photo.')}
@@ -1178,7 +1457,7 @@ function choosePhotoMonth(v){
 function album(){
   const subset=photos.filter(id=>galleryFilter==='all'||id.startsWith(galleryFilter+'-'))
   return `<div class="row"><h1>Progress photos</h1>${btn('Profile','go(5)','link accent')}</div>
-   <article><div class="upper">Month-end check-in</div>
+   ${btn('View journey','go(11)','wide main')}<article><div class="upper">Month-end check-in</div>
    <div class="row"><button aria-label="Previous photo month" onclick="movePhoto(-1)">‹</button><input type="month" aria-label="Photo month" value="${photoMonth}" onchange="choosePhotoMonth(this.value)"><button aria-label="Next photo month" onclick="movePhoto(1)">›</button></div>
    ${uploadControl('Add photos for '+monthName(localDate(photoMonth+'-01')))}
    <p>Stored only in this browser. Keep your originals. Photos are separate from the workout backup and clearing site data removes them.</p></article>
@@ -1225,10 +1504,10 @@ function profile(){
    <div class="grow"><div class="upper">My profile</div><h1>${esc(d.profileName)}</h1>
    <div class="row wrap">${uploadControl(avatar?'Change photo':'Add photo',true)}${btn('Edit name','editProfile()','link accent')}${avatar?btn('Remove','removePhoto(&quot;avatar&quot;)','link danger'):''}</div></div></div>
    <div class="tools">${btn('Progress photos','allPhotos()')+btn('Settings','go(3)')}</div>
-   <h2>Training totals</h2><div class="miniGrid">
+   ${bodyCard()}<h2>Training totals</h2><div class="miniGrid">
    ${stat(fmt(d.h.length),'Workouts')+stat(streak+' wk','Current streak')+stat(fmt(count),'Sets')+stat(fmt(reps),'Reps')+stat(fmt(volume)+' lb','Total volume')+stat(fmt(Math.round(duration/60))+' min','Recorded time')+stat(d.b.length?fmt(d.b.at(-1)[1])+' lb':'—','Bodyweight')+stat(d.goals.filter(g=>bestFor(g.name)>=g.target).length+' / '+d.goals.length,'Goals reached')}</div>
    <div class="row">${btn('Log weight','weigh()','link accent')+btn('My goals','go(4)','link accent')+btn('Import text','go(7)','link accent')}</div>
-   <h2>Sets by muscle</h2><article>${count?[...split].sort((a,b)=>b[1]-a[1]).map(([g,c])=>`<div class="row"><b>${g}</b><small>${c} sets · ${Math.round(100*c/count)}%</small></div><div class="bar"><div style="width:${100*c/count}%"></div></div>`).join(''):'<p>Finish or import a workout to see your training split.</p>'}</article>
+   ${ratioCard()}<h2>Sets by muscle</h2><article>${count?[...split].sort((a,b)=>b[1]-a[1]).map(([g,c])=>`<div class="row"><b>${g}</b><small>${c} sets · ${Math.round(100*c/count)}%</small></div><div class="bar"><div style="width:${100*c/count}%"></div></div>`).join(''):'<p>Finish or import a workout to see your training split.</p>'}</article>
    ${maxTable()}<h2>Personal records</h2><article>${records.size?[...records].sort((a,b)=>a[0].localeCompare(b[0])).map(([n,v])=>`<div class="row hair"><div class="grow">${esc(n)}<small class="sub">${group(n)} · ${day(v.t)}</small></div><b>${v.lb?fmt(v.lb)+' lb':'BW'} × ${v.r}</b></div>`).join(''):'<p>Your best sets will appear here.</p>'}</article>`
 }
 
@@ -1281,7 +1560,7 @@ async function restore(f){
   }catch{notice('This file is not a valid Repbook backup.')}
 }
 function tick(){let t=Math.ceil((d.until-now())/1000);$('#rest').innerHTML=t>0?'<section>Rest '+clock(t)+btn('+15s','d.until+=15000;save();tick()')+btn('Skip','d.until=0;save();tick()')+'</section>':'';if($('#elapsed'))$('#elapsed').textContent=clock(Math.floor((now()-d.a.t)/1000))+' elapsed · '+d.a.ex.flatMap(e=>e[1]).filter(s=>s[2]).length+' sets complete'}
-render();setInterval(tick,1000)
-loadPictures().then(()=>{if([5,8].includes(page)&&!dialog.open)render()})
+prepare(d);render();setupViewport();setInterval(tick,1000)
+loadPictures().then(()=>{if([5,8,11].includes(page)&&!dialog.open)render()})
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
