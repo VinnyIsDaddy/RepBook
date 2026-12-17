@@ -155,10 +155,6 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;appearance:none}
 .lifttools button{font-size:13px;padding:6px 0;min-height:38px}
 .vlist,#suggestions{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;max-height:36dvh;gap:6px}
 .vlist button,#suggestions button{text-align:left;flex:none;width:100%;overflow-wrap:anywhere;white-space:normal}
-#ordering{max-height:44dvh;overflow:auto}
-.orderrow{display:flex;align-items:center;gap:6px;padding-block:8px;border-bottom:1px solid var(--line);font-size:14px;cursor:grab;overflow-wrap:anywhere}
-.orderrow button:disabled{opacity:.25}
-.orderrow button{min-width:38px;padding:7px}
 .logLift{margin:16px 0 10px}
 .logrow{display:grid;grid-template-columns:1.2fr 1.2fr 1fr .7fr;align-items:center;border-bottom:1px solid var(--line);gap:4px;padding:9px 0;font-size:12px;color:var(--muted)}
 .logrow b{color:#fff}
@@ -178,7 +174,7 @@ main::after{display:block;content:"";height:calc(var(--navRoom,96px) + max(64px,
 dialog[open]{position:fixed;top:calc(var(--visibleTop,0px) + 10px);bottom:auto;margin:0 auto;max-height:calc(var(--visibleHeight,100dvh) - 20px - env(safe-area-inset-bottom,0px));padding:18px 18px 30px;overflow-y:auto;scroll-padding:16px;-webkit-overflow-scrolling:touch}
 @supports (height:100dvh){dialog[open]{top:calc(var(--visibleTop,0px) + min(6dvh,24px));max-height:calc(var(--visibleHeight,100dvh) - min(12dvh,48px) - env(safe-area-inset-bottom,0px))}}
 #panel{min-width:0}
-#suggestions,.vlist,#ordering{max-height:min(42dvh,320px);padding-bottom:10px;scroll-padding-bottom:12px;-webkit-overflow-scrolling:touch}
+#suggestions,.vlist{max-height:min(42dvh,320px);padding-bottom:10px;scroll-padding-bottom:12px;-webkit-overflow-scrolling:touch}
 #suggestions button,.vlist button{white-space:normal;height:auto;min-height:46px;flex-shrink:0}
 .example{margin-top:18px}
 .example pre{font-size:12px;line-height:1.6}
@@ -204,8 +200,146 @@ dialog[open]{position:fixed;top:calc(var(--visibleTop,0px) + 10px);bottom:auto;m
 @media(max-width:370px){.waypoint{padding-left:41px}.waypoint.flip{padding-right:41px;padding-left:0}.waypoint article{padding:10px}.measureGrid{gap:6px}}
 
 
+
+#rest{top:calc(env(safe-area-inset-top,0px) + 5px);z-index:4}
+.restBar{display:flex;gap:6px;justify-content:space-between;align-items:center;padding:6px 9px}
+.restBar button{padding:6px 10px;font-size:14px;font-weight:730;border-radius:10px}
+.restBar .timeLeft{display:grid;gap:1px;background:none;text-align:left;padding:0 5px;line-height:1.1}
+.timeLeft small{color:var(--ink);font-size:11px}
+.timeLeft b{font-size:20px;font-variant-numeric:tabular-nums}
+.weightMode{background:none;padding:0 2px;color:var(--muted);font-size:12px;font-weight:550;min-height:36px}
+.weightMode[aria-pressed=true]{color:var(--accent)}
+.results{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.results th,.results td{padding:10px 1px;border-bottom:1px solid var(--line)}
+.results th{color:var(--muted);font-size:11px;vertical-align:bottom}
+.results :is(th,td):first-child{width:19%;text-align:left}
+.results :is(th,td):nth-child(2){width:31%}
+.results :is(th,td):nth-child(3){width:30%;color:var(--soft);font-weight:700}
+.results small{display:block;font-size:11px}
+.results .warm{font-size:11px}
+.logLift{margin:20px 0}
+input[type=datetime-local]{max-width:100%;min-width:0;appearance:none}
+@media(max-width:358px){.restBar button{padding:6px}.results{font-size:12px}}
+:root{
+  --topInset:env(safe-area-inset-top,0px);
+  --baseInset:env(safe-area-inset-bottom,0px);
+  --clockColor:var(--accent);
+  -webkit-text-size-adjust:100%
+}
+:root[data-timer="silver"]{--clockColor:#e2e5ed}
+/* The SwiftUI container already places the web view inside the safe area. */
+:root[data-native="yes"]{--topInset:0px;--baseInset:0px}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{max-width:640px;padding-top:calc(8px + var(--topInset))}
+main,main>*{min-width:0}
+nav{padding-bottom:calc(6px + var(--baseInset));padding-top:6px}
+main::after{height:calc(var(--navRoom,90px) + 32px + var(--keyboardRoom,0px))}
+html{scroll-padding-top:calc(78px + var(--topInset))}
+dialog[open]{top:calc(var(--visibleTop,0px) + var(--topInset) + 12px);max-height:calc(var(--visibleHeight,100dvh) - 24px - var(--topInset) - var(--baseInset))}
+#rest{top:calc(var(--topInset) + 4px);background:#17171f;color:var(--clockColor);border-radius:18px}
+#rest:not(:empty){box-shadow:0 6px 22px #0007,inset 0 0 0 1px #ffffff20}
+#rest .restBar{gap:6px;padding:7px 9px}
+#rest .restBar button{color:#f1f1f7;background:#30303a;min-height:42px;padding:5px 11px;border-radius:12px;font-size:14px}
+#rest .restBar .timeLeft{display:flex;gap:6px;align-items:center;background:none;color:var(--clockColor);padding:0 3px;font-size:20px}
+.timeLeft svg{margin:0;flex:none;width:21px;height:21px}
+.timeLeft b{color:var(--clockColor);font-size:21px;letter-spacing:-.55px}
+.setline .timerBtn,.setline .timerBtn.override,#elapsed{color:var(--clockColor);font-variant-numeric:tabular-nums}
+.setline .timerBtn.override{background:#31313e}
+.timerChoice .active{color:var(--clockColor)}
+@media(max-width:440px){
+  body{padding-inline:clamp(10px,3.6vw,16px)}
+  header{min-height:40px}
+  h1{font-size:clamp(26px,7.8vw,33px);margin:14px 0}
+  h2{font-size:18px}
+  .row>h1,.row>h2,.row>div,.row>label{min-width:0;overflow-wrap:anywhere}
+  .row button{max-width:60%;overflow-wrap:anywhere}
+  .row .grow{min-width:0}
+  .hero{padding:16px}
+  .lift{padding:13px 11px 7px}
+  .setline{grid-template-columns:30px minmax(0,1.14fr) minmax(0,1fr) minmax(0,.86fr) 49px 39px;gap:4px}
+  .setline.plan{grid-template-columns:30px minmax(0,1.14fr) minmax(0,1fr) minmax(0,.86fr) 50px}
+  .setline small{font-size:11.5px;overflow-wrap:anywhere}
+  .setline button,.setline input{height:44px}
+  input,textarea,select,#groupFilter{font-size:16px}
+  input[type=date],input[type=month],input[type=datetime-local]{min-width:0;max-width:100%;display:block;appearance:none}
+  #portrait{gap:14px}
+  .days b{width:clamp(28px,8vw,34px);padding-inline:0}
+  .row:has(>button:first-child:nth-last-child(3)){flex-wrap:wrap}
+  .row:has(>button:first-child:nth-last-child(3))>.link{font-size:13px;padding-inline:4px}
+  .results{font-size:12px}
+  .results th{font-size:11px}
+  .results .warm{font-size:10.5px}
+  .lift .sub{font-size:12px;line-height:1.4}
+  .folder section{padding:12px}
+  .tools>button,.row>select{min-width:0;overflow-wrap:anywhere}
+  nav button{min-height:50px;font-size:12px}
+}
+@media(max-width:374px){
+  #rest .restBar{gap:4px;padding:5px 6px}
+  #rest .restBar button{padding-inline:6px;font-size:13px}
+  #rest .timeLeft b{font-size:17px}
+  #rest .timeLeft svg{width:16px}
+  .setline{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) 43px 33px;gap:3px}
+  nav button{font-size:11px}
+}
+
+nav{background:#121216}
+header>span:first-child{display:flex;align-items:center;gap:6px}
+header .mark{width:30px;height:28px;margin:0;color:var(--accent)}
+.strip button{flex:none}
+.goalTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px}
+.goalTabs button{min-width:0;display:grid;align-content:center;gap:4px;padding:10px 12px;text-align:left;font-size:14px}
+.goalTabs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.goalTabs strong{font-size:12px;letter-spacing:0;color:inherit;opacity:.85;overflow-wrap:anywhere}
+.maphead h2,.maphead strong,.maphead small,.file,.mapfoot p,.maphead .upper{overflow-wrap:anywhere;min-width:0}
+.maphead h2{font-size:clamp(19px,5.5vw,24px);letter-spacing:-.5px}
+.maphead .row{flex-wrap:wrap}
+.photoMonth{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:7px;margin:12px 0 0}
+.photoMonth button{padding:0;font-size:22px;min-height:46px}
+.photoMonth input{margin:0;width:100%;max-width:100%;min-width:0;height:46px;appearance:none;padding:5px;text-align:center;font-size:16px}
+.photoMonth input::-webkit-date-and-time-value{text-align:center}
+.photoMonth+.file{min-height:50px;text-align:center;background:var(--tint);padding:10px;line-height:1.35}
+#cropView{display:block;touch-action:none;width:min(100%,40dvh,310px);height:auto;aspect-ratio:1;border-radius:50%;outline:2px solid var(--accent);margin:16px auto;cursor:move}
+#cropZoom{width:100%;accent-color:var(--accent);padding:0;margin:0}
+.grip{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;overflow-wrap:anywhere}
+.grip span{color:var(--accent);font-size:24px;line-height:1}
+.grip b{min-width:0}
+.held{opacity:.52}
+.beforeDrop{box-shadow:0 -4px var(--accent)}
+.afterDrop{box-shadow:0 4px var(--accent)}
+.dragGhost{position:fixed;z-index:100;pointer-events:none;left:50%;transform:translateX(-50%) rotate(-1deg);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:min(90%,540px);padding:14px 18px;border-radius:16px;color:var(--ink);background:var(--accent);box-shadow:0 10px 32px #0009;font-weight:750}
+.lift .setline{grid-template-columns:36px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 44px}
+.lift .setline.plan{grid-template-columns:36px minmax(0,1.1fr) repeat(2,minmax(0,1fr))}
+.underRest{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:-5px 0 10px;padding:0 3px;border-bottom:1px solid var(--line)}
+.underRest button{background:none;color:var(--clockColor);font-size:13px;font-variant-numeric:tabular-nums;padding:0 4px;min-height:40px}
+.track{flex:1;height:4px;background:#363643;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;width:100%;margin:0;box-shadow:none;transform-origin:left center;background:var(--clockColor);transition:transform .25s linear}
+.timing{padding:3px 9px 9px;border-radius:14px;background:#111116;gap:5px}
+.timing .track{height:7px}
+.timing .remaining{font-size:18px}
+.adjust{flex:0 0 100%;display:flex;gap:6px}
+.adjust button{flex:1;min-height:44px;background:#292932;color:#f2f2f6}
+body:has(#liveSet) #rest{display:none}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes enterPanel{from{opacity:0;transform:translateY(16px) scale(.985)}}
+ @keyframes enterView{from{opacity:.3;transform:translateY(6px)}}
+ dialog{transition:display .19s allow-discrete,overlay .19s allow-discrete,opacity .18s,transform .19s}
+ dialog:not([open]){opacity:0;transform:translateY(16px) scale(.985)}
+ dialog[open]{animation:enterPanel .23s ease-out}
+ dialog::backdrop{transition:opacity .18s,display .19s allow-discrete,overlay .19s allow-discrete}
+ dialog:not([open])::backdrop{opacity:0}
+ .folder section,details[open] .logLift,.timing,.map{animation:enterView .2s ease-out}
+ button{transition:background-color .16s,transform .14s,opacity .16s}
+ button:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+.duration{display:inline-flex;gap:5px;align-items:center}
+.duration svg{margin:0;width:16px;height:16px}
+.goalTabs button{grid-template-columns:minmax(0,1fr)}
+.goalTabs span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.24}
+.goalTabs button strong{white-space:nowrap}
 </style>
-<header><span><i></i> Repbook</span><small id=date></small><button aria-label="Settings" class="gear" onclick="go(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 18h10m5 0h3M3 12h11m5 0h2"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="16.5" cy="12" r="2.4"/><circle cx="15.5" cy="18" r="2.4"/></svg></button></header><div id=rest></div><p hidden id="storage" role="status">Browser storage is unavailable. Export a backup in Settings before closing.</p><main></main><nav></nav>
+<header><span><svg class="mark" viewBox="0 0 36 30" aria-hidden="true" fill="currentColor"><path d="M1 6h3v3H1zm3-3h3v9H4zm4-2h3v13H8zm3 5h14v3H11zm14-5h3v13h-3zm4 2h3v9h-3zm3 3h3v3h-3z"/><path d="M6 14q6 0 11 3v9q-5-3-11-3zm24 0q-6 0-11 3v9q5-3 11-3z"/><path d="M3 16v10q7-1 15 3 8-4 15-3V16" stroke="currentColor" stroke-width="2" fill="none"/></svg>Repbook</span><small id=date></small><button aria-label="Settings" class="gear" onclick="go(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 18h10m5 0h3M3 12h11m5 0h2"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="16.5" cy="12" r="2.4"/><circle cx="15.5" cy="18" r="2.4"/></svg></button></header><div id=rest></div><p hidden id="storage" role="status">Browser storage is unavailable. Export a backup in Settings before closing.</p><main></main><nav></nav>
 
 <dialog id="sheet" aria-labelledby="heading" aria-describedby="detail">
 <div id="panel">
@@ -236,6 +370,7 @@ function prepare(data){
   data.labels=data.labels.filter(e=>Array.isArray(e)&&typeof e[0]==='string'&&['Chest','Back','Legs','Triceps','Biceps','Shoulders','Core','Other'].includes(e[1]))
   if(!Array.isArray(data.goals))data.goals=[]
   data.goals=data.goals.filter(g=>g&&typeof g.name==='string'&&Number.isFinite(g.start)&&g.start>=0&&Number.isFinite(g.target)&&g.target>g.start&&g.target<=100000)
+  data.goals.forEach((g,i)=>{g.trail=trailIndex(g,i)})
   if(!themes.some(([id])=>data.theme===id))data.theme='purple'
   if(!data.pulloverUpdate){
     const original=['Pull','Lat Pulldown','Barbell Row','Face Pull','Hammer Curl']
@@ -244,21 +379,34 @@ function prepare(data){
     data.pulloverUpdate=true
   }
   document.documentElement.dataset.theme=data.theme
+  document.documentElement.dataset.native=nativeBridge()?'yes':'no'
+  document.documentElement.dataset.timer=data.timerSilver?'silver':'theme'
   setupTemplates(data);newUpper(data);setupBody(data)
   return data
 }
 function selectTheme(index){
   d.theme=themes[index][0]
   document.documentElement.dataset.theme=d.theme
-  save()
+  save();tick()
   document.querySelectorAll('.palette button').forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)))
   const backup=$('a[download]')
   if(backup)backup.href=backupLink()
 }
+function timerAccent(){
+  const hex=d.timerSilver?'#e2e5ed':themes.find(t=>t[0]===d.theme)?.[2]||'#e2e5ed'
+  return parseInt(hex.slice(1),16)
+}
+function timerTint(silver){
+  d.timerSilver=silver
+  document.documentElement.dataset.timer=silver?'silver':'theme'
+  save();render()
+}
 function themeSettings(){
   return '<h2>Color scheme</h2><div class="palette" role="group" aria-label="Color scheme">'+
     themes.map(([id,label,color],i)=>'<button type="button" aria-pressed="'+(d.theme===id)+'" style="--sample:'+color+'" onclick="selectTheme('+i+')">'+label+'</button>').join('')+
-    '</div>'
+    '</div><h2>Timer color</h2><div class="range timerChoice">'+
+    btn('Match theme','timerTint(false)',d.timerSilver?'':'active')+
+    btn('Silver','timerTint(true)',d.timerSilver?'active':'')+'</div>'
 }
 function backupLink(){return 'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(d))}
 function save(){
@@ -270,7 +418,7 @@ function btn(label,action,c=''){return '<button class="'+c+'" onclick="'+action+
 function blank(){return ['','',false,null,false]}
 function defaultExercise(n){return [n,[blank(),blank(),blank()],0]}
 function cloneList(ex,reset=false){
-  return ex.map(([n,sets,id])=>[n,sets.map(([w,r,done,t,warm,started,seconds,meta])=>[w,r,reset?false:done,Number.isInteger(t)&&t>=0&&t<=3600?t:null,warm===true,!reset&&Number.isSafeInteger(started)?started:null,!reset&&Number.isInteger(seconds)&&seconds>=0&&seconds<=3600?seconds:null,!reset&&Array.isArray(meta)&&meta.length===5&&meta.every(x=>typeof x==='string')&&/^([1-9]\d*|W)$/i.test(meta[1])&&meta.slice(2).every(x=>Number.isFinite(+x))?meta:null]),Number.isSafeInteger(id)&&id>0?id:0])
+  return ex.map(([n,sets,id,pair])=>[n,sets.map(([w,r,done,t,warm,started,seconds,meta])=>[w,r,reset?false:done,Number.isInteger(t)&&t>=0&&t<=3600?t:null,warm===true,!reset&&Number.isSafeInteger(started)?started:null,!reset&&Number.isInteger(seconds)&&seconds>=0&&seconds<=86400?seconds:null,!reset&&Array.isArray(meta)&&meta.length===5&&meta.every(x=>typeof x==='string')&&/^([1-9]\d*|W)$/i.test(meta[1])&&meta.slice(2).every(x=>Number.isFinite(+x))?meta:null]),Number.isSafeInteger(id)&&id>0?id:0,pair===true])
 }
 function normalizeLinks(ex){
   const taken=new Set()
@@ -304,10 +452,12 @@ function setupTemplates(data){
   })
   for(const w of [...data.h,data.a].filter(Boolean))w.ex=normalizeLinks(cloneList(w.ex))
 }
-let draft=null,folded=new Set(),reorderState=null
+let draft=null,folded=new Set()
 function go(n=page){
   if(draft&&n!==9)return discardDraft(n)
   page=n;render();scrollTo(0,0)
+  if(typeof window!=='undefined'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('main').animate?.([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'})
 }
 function templateHome(){
   return `<div class="row"><h2>Templates</h2>${btn('＋ Folder','folderEditor()','link accent')}</div>
@@ -329,8 +479,14 @@ function templateHome(){
 }
 function fold(k){
   const f=d.folders[k]||''
-  if(folded.has(f))folded.delete(f);else folded.add(f)
-  render()
+  const head=$('.folderHead[onclick="fold('+k+')"]')
+  if(folded.has(f)){folded.delete(f);render();return}
+  const finish=()=>{folded.add(f);render()}
+  if(!head?.parentElement||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
+  const folder=head.parentElement.parentElement
+  folder.style.overflow='hidden'
+  const effect=folder.animate([{height:folder.offsetHeight+'px'},{height:(head.parentElement.offsetHeight+9)+'px'}],{duration:180,easing:'ease-in'})
+  effect.onfinish=finish
 }
 function folderEditor(k=-1){
   const old=d.folders[k]
@@ -357,6 +513,7 @@ function edit(i,k){
   go(9)
 }
 function draftScreen(){
+  if(draft.log)return logEditor()
   return `<div class="row"><h1>${draft.index<0?'New template':'Edit template'}</h1>${btn('Save','saveDraft()','main')}</div>
   <label>Template name<input id="nameBox" placeholder="e.g. Heavy push" value="${esc(draft.name)}" oninput="draft.name=this.value"></label>
   <label>Folder<select onchange="draft.folder=d.folders[this.selectedIndex]||''">${options([...d.folders,'Unfiled'],draft.folder||'Unfiled')}</select></label>
@@ -376,6 +533,7 @@ function saveDraft(){
 }
 function exitDraft(n){d.labels=draft.labels;draft=null;go(n)}
 function discardDraft(n=0){
+  if(draft.log)return ask('Discard workout edits?','The saved workout stays unchanged.','Discard changes',()=>exitDraft(n))
   ask('Discard template changes?','This leaves saved templates and workout history untouched.','Discard changes',()=>exitDraft(n))
 }
 function drop(i){
@@ -400,11 +558,11 @@ function persist(){if(!draft)save()}
 function refresh(){persist();render()}
 
 
-function estimate(s){
+function estimate(s,m=1){
   if(!valid(s)||s[4]||+s[0]===0)return 0
-  return Math.round(+s[0]*(+s[1]===1?1:1+(+s[1])/30)*10)/10
+  return Math.round(+s[0]*m*(+s[1]===1?1:1+(+s[1])/30)*10)/10
 }
-function peak(sets){return sets.reduce((v,s)=>Math.max(v,estimate(s)),0)}
+function peak(sets,m=1){return sets.reduce((v,s)=>Math.max(v,estimate(s,m)),0)}
 function estimatedLine(sets){
   const v=peak(sets)
   return v?'Est. 1RM · '+fmt(v)+' lb':''
@@ -424,30 +582,187 @@ function defaultRest(ex,i,j){
   const id=ex[i][2]
   return id&&ex.some((e,k)=>k>i&&e[2]===id&&e[1][j])?0:d.sec
 }
-function restTime(ex,i,j){const s=ex[i][1][j];return s[3]??(s[2]?s[6]:null)??defaultRest(ex,i,j)}
+function restTime(ex,i,j){const s=ex[i][1][j];return ((s[2]||draft?.log)?s[6]:null)??s[3]??defaultRest(ex,i,j)}
 function restLabel(n){return n?clock(n):'Off'}
+function grip(i,label,history=-1){
+ return '<div class="grip" tabindex="0" role="button" aria-label="Hold and drag to move '+esc(label)+', or use arrow keys" data-index="'+i+'" data-history="'+history+'"><span aria-hidden="true">⠿</span><b>'+esc(label)+'</b></div>'
+}
+function groupsOf(ex){
+ const groups=[]
+ ex.forEach((e,i)=>{
+   if(e[2]&&groups.at(-1)?.id===e[2])groups.at(-1).indices.push(i)
+   else groups.push({id:e[2],indices:[i]})
+ })
+ return groups
+}
+function moveLift(source,from,to,history){
+ const groups=groupsOf(source.ex),a=groups.findIndex(g=>g.indices.includes(from)),b=groups.findIndex(g=>g.indices.includes(to))
+ if(a<0||b<0||from===to)return
+ if(a===b)source.ex.splice(to,0,source.ex.splice(from,1)[0])
+ else {
+   groups.splice(b,0,groups.splice(a,1)[0])
+   source.ex=groups.flatMap(g=>g.indices.map(i=>source.ex[i]))
+ }
+ if(history<0)refresh()
+ else {save();render();$('#log'+history).open=true}
+}
+function setupDrag(){
+ let drag
+ const stop=(apply=false)=>{
+   if(!drag)return
+   const state=drag;drag=null
+   clearTimeout(state.delay);cancelAnimationFrame(state.frame)
+   state.ghost?.remove()
+   state.cards.forEach(c=>c.classList.remove('held','beforeDrop','afterDrop'))
+   if(apply&&state.ghost&&state.handle.isConnected)moveLift(state.source,state.from,state.to,state.history)
+ }
+ function frame(){
+   const s=drag
+   if(!s||!s.handle.isConnected)return stop()
+   const bottom=$('nav').getBoundingClientRect().top
+   s.ghost.style.top=Math.min(bottom-54,Math.max(0,s.y-24))+'px'
+   if(s.y<70||s.y>bottom-70)window.scrollBy(0,s.y<70?-Math.min(15,(70-s.y)/4):Math.min(15,(s.y-bottom+70)/4))
+   const idx=s.cards.findIndex(card=>card.getBoundingClientRect().bottom>s.y)
+   s.to=idx<0?s.cards.length-1:idx
+   const g=s.groups.find(g=>g.indices.includes(s.to))
+   const inside=g.indices.includes(s.from)
+   const line=inside?s.to:s.from<s.to?g.indices.at(-1):g.indices[0]
+   s.cards.forEach((c,i)=>{
+      c.classList.toggle('beforeDrop',i===line&&s.to<s.from)
+      c.classList.toggle('afterDrop',i===line&&s.to>s.from)
+      c.classList.toggle('held',inside?i===s.from:s.origin.includes(i))
+   })
+   s.frame=requestAnimationFrame(frame)
+ }
+ document.addEventListener('pointerdown',e=>{
+   const handle=e.target.closest('.grip')
+   if(!handle||drag||e.button!==0||!e.isPrimary)return
+   const history=+handle.dataset.history,from=+handle.dataset.index,source=history<0?editing():d.h[history]
+   const cards=Array.from(document.querySelectorAll(history<0?'main .lift':'#log'+history+' .logLift'))
+   if(cards.length<2)return
+   handle.setPointerCapture(e.pointerId)
+   const groups=groupsOf(source.ex),origin=groups.find(g=>g.indices.includes(from)).indices
+   const state=drag={handle,history,source,from,to:from,cards,groups,origin,id:e.pointerId,y:e.clientY}
+   state.delay=setTimeout(()=>{
+     if(drag!==state)return
+     const ghost=state.ghost=document.createElement('div')
+     ghost.className='dragGhost'
+     ghost.textContent='⠿  '+source.ex[from][0]+(origin.length>1?' · Superset':'')
+     document.body.append(ghost);frame()
+   },260)
+ })
+ document.addEventListener('pointermove',e=>{
+   if(e.pointerId!==drag?.id)return
+   if(!drag.ghost&&Math.abs(e.clientY-drag.y)>10)return stop()
+   if(drag.ghost)drag.y=e.clientY
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
+   if(e.pointerId===drag?.id)stop(event==='pointerup')
+ })
+ window.addEventListener('blur',()=>stop())
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape')stop()
+   if(!e.target.matches('.grip')||!['ArrowUp','ArrowDown'].includes(e.key))return
+   e.preventDefault()
+   const i=+e.target.dataset.index,h=+e.target.dataset.history,src=h<0?editing():d.h[h],lift=src.ex[i]
+   moveLift(src,i,i+(e.key==='ArrowUp'?-1:1),h)
+   document.querySelectorAll(h<0?'main .grip':'#log'+h+' .grip')[src.ex.indexOf(lift)]?.focus()
+ })
+}
+function setRest(ex,i,j){
+ const s=ex[i][1][j],active=!draft&&s[2]&&s[5]===d.timerId&&!!d.until
+ return `<div class="underRest ${active?'timing':''}" ${active?'id="liveSet"':''}>
+ <button class="duration" onclick="timerFor(${i},${j})" aria-label="Edit rest after set ${j+1}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/></svg>Rest · ${restLabel(restTime(ex,i,j))}</button>
+ <span class="track"><i style="transform:scaleX(${s[2]&&!active?1:0})"></i></span>
+ ${active?'<button class="remaining" onclick="editRemaining()"></button><div class="adjust">'+btn('−15s','nudge(-15)')+btn('+15s','nudge(15)')+btn('Skip','endRest()')+'</div>':''}</div>`
+}
+function updateBar(t){
+ if(typeof window==='undefined')return
+ const live=$('#liveSet')
+ if(!live)return
+ const total=Math.max(1,d.until-d.timerId)
+ live.querySelector('i').style.transform='scaleX('+(t>0?Math.max(0,Math.min(1,(now()-d.timerId)/total)):1)+')'
+ live.querySelector('.remaining').textContent=t>0?clock(t):'Done'
+ if(t<=0){
+   live.removeAttribute('id');live.classList.remove('timing')
+   live.querySelector('.adjust').remove();live.querySelector('.remaining').remove()
+ }
+}
+async function cropAvatar(file){
+ const image=new Image(),url=URL.createObjectURL(file)
+ try{image.src=url;await image.decode()}finally{URL.revokeObjectURL(url)}
+ return new Promise(resolve=>{
+   let accepted=false
+   showPanel({title:'Crop profile photo',detail:'Drag to position your photo. Use the slider to zoom.',action:'Use photo',
+     extra:'<canvas id="cropView" width="640" height="640"></canvas><label>Zoom<input id="cropZoom" type="range" min="1" max="5" step=".01" value="1"></label>',
+     accept:()=>{
+       const result=canvas.toDataURL('image/jpeg',.91)
+       if(!result.startsWith('data:image/jpeg'))return 'Could not crop this photo.'
+       accepted=true;resolve(result)
+     }})
+   dialog.addEventListener('close',()=>{if(!accepted)resolve(null)},{once:true})
+   const canvas=$('#cropView'),ctx=canvas.getContext('2d'),slider=$('#cropZoom')
+   const width=image.naturalWidth,height=image.naturalHeight
+   let x=width/2,y=height/2,size,pan
+   function paint(){
+     size=Math.min(width,height)/+slider.value
+     x=Math.min(width-size/2,Math.max(size/2,x));y=Math.min(height-size/2,Math.max(size/2,y))
+     ctx.fillStyle='#121216';ctx.fillRect(0,0,640,640)
+     ctx.drawImage(image,x-size/2,y-size/2,size,size,0,0,640,640)
+   }
+   slider.oninput=paint;paint()
+   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY]}
+   canvas.onpointermove=e=>{
+     if(!pan||!canvas.hasPointerCapture(e.pointerId))return
+     x+=(pan[0]-e.clientX)*size/canvas.clientWidth;y+=(pan[1]-e.clientY)*size/canvas.clientHeight
+     pan=[e.clientX,e.clientY];paint()
+   }
+   canvas.onlostpointercapture=()=>pan=null
+   dialog.scrollTop=0
+ })
+}
+const trails=['Moonlit peaks','Sunset canyon','Island coast','Neon city']
+function trailIndex(goal,index){return Number.isInteger(goal?.trail)&&trails[goal.trail]?goal.trail:Math.max(0,index)%trails.length}
+function scenery(style){
+ const layers=[
+ '',
+ `<path fill="#9b4e59" d="M0 85h27l9-49h41l9 46h50l8-24h35l17 35h55l12-53h55l22 42h20v358H0Z"/>
+ <path fill="#58354b" d="M0 98l92-17 86 30 84-28 98 28v329H0Z"/>
+ <path fill="none" stroke="#82475a" stroke-width="16" d="M0 148Q129 120 190 151T360 143M0 208Q59 185 129 200T360 214M0 321Q216 270 360 320M0 375Q95 346 150 370T360 384"/>
+ ${[[25,197],[326,300],[42,343],[221,418],[137,131]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 0v-29m0 20q-10 0-10-10m10 4q9 0 9-10" stroke-linecap="round" fill="none" stroke="#72bc9d" stroke-width="6"/>`).join('')}`,
+ `<path d="M0 83Q33 13 100 82T228 74T360 90V440H0" fill="#174d5d"/>
+ <path d="M0 90Q85 79 180 95T360 89" stroke="#72d9e5" fill="none" stroke-width="3"/>
+ ${Array.from({length:42},(_,k)=>`<path d="M${k*79%350} ${105+k*53%332}q6 6 12 0t12 0" fill="none" stroke="#56b8cb" opacity=".5" stroke-width="2"/>`).join('')}
+ ${[[45,134],[312,224],[50,312],[253,410],[173,78]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse rx="32" ry="12" fill="#f1c58d"/><ellipse rx="26" ry="9" cy="-4" fill="#4bb597"/><path d="M0-4q-7-15 3-32" stroke="#8c6043" stroke-width="5" fill="none"/><path d="M3-36q-19-14-26 6l21-4q-12 2-10 17l15-16 14 14q3-10-9-16l20 2q-12-16-25-3" fill="#95de9f"/></g>`).join('')}`,
+ `<path fill="#131637" d="M0 94H360V440H0Z"/>
+ ${Array.from({length:18},(_,i)=>`<g transform="translate(${i*21} ${24+i*43%58})"><rect width="19" height="90" fill="#22204b" stroke="#7544ab"/><path d="M5 9h9M5 17h9M5 25h9" stroke="${i%2?'#ed91ff':'#5be2ff'}" stroke-width="3"/></g>`).join('')}
+ <path d="M0 110H360V440H0Z" fill="#171433"/>
+ ${Array.from({length:17},(_,i)=>`<path d="M180 110L${i*135-900} 440M0 ${112+i*i*1.25}h360" stroke="#54387b" stroke-width="1.2"/>`).join('')}`]
+ return layers[style]
+}
+
 function exerciseList(){
   const ex=editing().ex
-  return `<div class="row"><h3>Exercises · ${ex.length}</h3>${ex.length>1?btn('↕ Reorder','openOrder()','link accent'):''}</div>
+  return `<div class="row"><h3>Exercises · ${ex.length}</h3>${ex.length>1?'<small>Hold ⠿ and drag</small>':''}</div>
    ${ex.map(([name,sets,id],i)=>{
-    const prev=d.h.flatMap(w=>w.ex).find(e=>key(e[0])===key(name))?.[1]||[]
+    const last=d.h.filter((w,k)=>!draft?.log||k!==draft.index).flatMap(w=>w.ex).find(e=>key(e[0])===key(name))
+    const prev=(last?.[1]||[]).map(s=>[fmt(+s[0]*(last[3]?2:1)/(ex[i][3]?2:1)),...s.slice(1)])
     let work=0,warm=0
     return `<article id="lift${i}" class="lift ${id?'linked':''}">
       ${id?'<span class="upper">'+groupInfo(ex,i)+'</span>':''}
-      <div class="row"><div class="grow"><b>${esc(name)}</b></div>
+      <div class="row"><div class="grow">${ex.length>1?grip(i,name):'<b>'+esc(name)+'</b>'}</div>
       ${btn(group(name)+' ▾','reclassify('+i+')','pill')}</div>
-      <div class="setline ${draft?'plan':''}"><small>Set</small><small>Last</small><small>lb</small><small>Reps</small><small>Rest</small>${draft?'':'<small>Done</small>'}</div>
+      ${loadMode(i)}<div class="setline ${draft?'plan':''}"><small>Set</small><small>Last</small><small>${ex[i][3]?'lb each':'lb'}</small><small>Reps</small>${draft?'':'<small>Done</small>'}</div>
       ${sets.map((s,j)=>{
         const [w,r,ok,t,isWarm]=s,idx=isWarm?warm++:work++,old=prev.filter(z=>!!z[4]===!!isWarm)[idx]
         return `<div class="setline ${draft?'plan':''}">
           <button class="typeBtn ${isWarm?'warm':''}" aria-label="Set ${j+1}, ${isWarm?'warm-up':'working'}, change type" onclick="setOptions(${i},${j})">${isWarm?'W':work}</button>
           <small>${old?esc(old[0])+' × '+esc(old[1]):'—'}</small>
           ${[w,r].map((v,k)=>`<input aria-label="${k?'Reps':'Pounds'}" inputmode="${k?'numeric':'decimal'}" value="${esc(v)}" ${ok?'disabled':''} oninput="updateSet(${i},${j},${k},this.value)">`).join('')}
-          <button class="timerBtn ${t!=null?'override':''}" aria-label="Edit rest after set ${j+1}" onclick="timerFor(${i},${j})">${restLabel(restTime(ex,i,j))}</button>
           ${draft?'':btn('✓','check('+i+','+j+')',ok?'yes':'')}
-        </div>`
+        </div>${setRest(ex,i,j)}`
       }).join('')}
-      <div class="row"><span class="sub accent" id="max${i}">${liftSummary(name,sets)}</span>${btn('＋ Set','change('+i+',1)','link accent')}</div>
+      <div class="row"><span class="sub accent" id="max${i}">${pairedSummary(name,sets,ex[i][3])}</span>${btn('＋ Set','change('+i+',1)','link accent')}</div>
       <div class="lifttools">${btn('Replace','addExercise('+i+')','link')}
        ${id?btn('Unlink','unlink('+i+')','link accent'):btn('Superset','pair('+i+')','link accent')}
        ${btn('Remove','removeEx('+i+')','link danger')}</div></article>`
@@ -457,7 +772,7 @@ function exerciseList(){
 function updateSet(i,j,k,v){
   const list=editing().ex[i][1]
   list[j][k]=v;persist()
-  $('#max'+i).textContent=liftSummary(editing().ex[i][0],list)
+  $('#max'+i).textContent=pairedSummary(editing().ex[i][0],list,editing().ex[i][3])
 }
 function setOptions(i,j){
   const s=editing().ex[i][1][j]
@@ -481,7 +796,7 @@ function timerFor(i,j){
 function setTime(i,j,n){
   const ex=editing().ex,s=ex[i][1][j]
   s[3]=n
-  if(s[2])s[6]=restTime(ex,i,j)
+  if(draft?.log)s[6]=n;else if(s[2])s[6]=n??defaultRest(ex,i,j)
   if(!draft&&d.until>now()&&s[5]&&s[5]===d.timerId)d.until=s[5]+restTime(ex,i,j)*1000
   refresh()
 }
@@ -503,7 +818,7 @@ function deleteSet(i,j){
 }
 function removeEx(i){
   const ex=editing().ex
-  ask('Remove exercise?',ex[i][0]+' and its sets will be removed from this '+(draft?'template.':'workout.'),'Remove exercise',()=>{
+  ask('Remove exercise?',ex[i][0]+' and its sets will be removed from this '+(draft&&!draft.log?'template.':'workout.'),'Remove exercise',()=>{
     clearRest(ex[i][1]);ex.splice(i,1);normalizeLinks(ex);refresh()
   })
 }
@@ -511,7 +826,7 @@ function check(i,j){
   const ex=d.a.ex,s=ex[i][1][j]
   if(!s[2]&&!valid(s))return notice('Enter pounds (0 for bodyweight) and a whole number of reps.')
   if(s[2]){clearRest([s]);s[2]=false;s[5]=null;s[6]=null;refresh();return}
-  s[2]=true
+  unlockAudio();restBanner=false;s[2]=true
   const id=ex[i][2],next=id?ex.findIndex((e,k)=>k!==i&&e[2]===id&&e[1][j]&&!e[1][j][2]):-1
   const seconds=s[3]??(next>=0?0:d.sec)
   s[6]=seconds
@@ -526,19 +841,23 @@ function reveal(i){
 function putExercise(name,i,partner){
   const ex=editing().ex
   if(i<0){
-    ex.push(draft?defaultExercise(name):[name,[blank()],0])
+    ex.push([name,draft&&!draft.log?[blank(),blank(),blank()]:[blank()],0,usePair(name)])
     if(partner>=0)return linkPair(partner,ex.length-1)
     i=ex.length-1
   }else{
     const old=ex[i]
     if(key(old[0])===key(name))return
     const done=old[1].filter(s=>s[2])
+    if(draft?.log){
+      ex[i]=[name,old[1].map(s=>[...s.slice(0,7),null]),old[2],usePair(name)]
+      refresh();reveal(i);return
+    }
     const remaining=old[1].filter(s=>!s[2]).map(s=>['','',false,s[3],!!s[4]])
-    ex[i]=[name,remaining.length?remaining:[blank()],old[2]]
+    ex[i]=[name,remaining.length?remaining:[blank()],old[2],usePair(name)]
     if(done.length){
       let at=i
       while(at>0&&old[2]&&ex[at-1][2]===old[2])at--
-      ex.splice(at,0,[old[0],done,0]);i++
+      ex.splice(at,0,[old[0],done,0,old[3]]);i++
     }
   }
   refresh();reveal(i)
@@ -568,61 +887,87 @@ function unlink(i){
 }
 
 
-function openOrder(historyIndex=-1){
-  const source=historyIndex<0?editing():d.h[historyIndex]
-  reorderState=source.ex.slice()
-  showPanel({title:'Exercise order',detail:'Drag rows or use the arrows. Supersets move together. Use Swap to change their internal order.',action:'Save order',
-    extra:'<div id="ordering"></div>',accept:()=>{
-      source.ex=reorderState.slice()
-      refresh()
-      if(historyIndex>=0){
-        const summary=$('#log'+historyIndex)
-        if(summary)summary.open=true
-      }
-    }})
-  drawOrder()
+function usePair(name){
+  return !!d.dbDefault&&/dumbbell|\bdb\b|hammer curl|lateral raise|arnold press/i.test(name)&&!/single|one.arm|unilateral|cable|machine|goblet/i.test(name)
 }
-function blocks(){
-  const rows=[]
-  for(const e of reorderState){
-    if(e[2]&&rows.at(-1)?.[0][2]===e[2])rows.at(-1).push(e)
-    else rows.push([e])
+function togglePair(i){
+  const e=editing().ex[i]
+  e[3]=!e[3]
+  refresh()
+}
+function loadMode(i){
+  const e=editing().ex[i]
+  return `<button class="weightMode" aria-pressed="${!!e[3]}" onclick="togglePair(${i})">${e[3]?'Two dumbbells · lb per hand × 2':'lb as entered · switch to per hand'}</button>`
+}
+function pairedSummary(n,sets,pair){
+  const v=peak(sets)
+  if(!pair)return liftSummary(n,sets)
+  const top=sets.filter(s=>!s[4]&&valid(s)).reduce((m,s)=>Math.max(m,+s[0]*2),0)
+  return [top?fmt(top)+' lb total':'',v?'Est. 1RM '+fmt(v)+' each · '+fmt(peak(sets,2))+' lb combined':'',ratio(n,top||null)].filter(Boolean).join(' · ')
+}
+function settingsExtras(){
+  return `<h2>Rest alerts</h2><article>
+  <label class="include"><input type="checkbox" ${d.chime!==false?'checked':''} onchange="d.chime=this.checked;save();unlockAudio()">Play a chime in Repbook</label>
+  ${btn(d.alerts?'Turn off notifications':'Enable notifications','toggleAlerts()','wide')}
+  <p id="alertHelp">${nativeBridge()?'Allow notifications for a local alert when time is up. Live Activities show the countdown on supported iPhones.':'A banner appears in Repbook. System alerts need browser permission and may be delayed while the app is in the background.'}</p></article>
+  <h2>Dumbbells</h2><article><label class="include"><input type="checkbox" ${d.dbDefault?'checked':''} onchange="d.dbDefault=this.checked;save();render()">Default to pounds per hand</label>
+  <p>Applies to newly added two-dumbbell exercises. Change individual lifts in workouts, templates or History. Enter one dumbbell’s weight. Totals use both, and estimates show each and combined. CSV retains the number you typed.</p></article>`
+}
+function editLog(i){
+  const w=d.h[i]
+  draft={log:true,index:i,name:w.name,when:strongTime(w.t).replace(' ','T'),seconds:Math.round(w.duration||0),ex:cloneList(w.ex),labels:d.labels.map(a=>a.slice())}
+  for(const e of draft.ex)for(const s of e[1])s[2]=false
+  go(9)
+}
+function logEditor(){
+  return `<div class="row"><h1>Edit workout</h1>${btn('Save','saveLog()','main')}</div>
+    <label>Workout name<input value="${esc(draft.name)}" oninput="draft.name=this.value"></label>
+    <label>Date and time<input type="datetime-local" step="1" value="${esc(draft.when)}" onchange="draft.when=this.value"></label>
+    <label>Duration in minutes<input type="number" min="0" step="any" value="${round(draft.seconds/60)}" oninput="draft.seconds=Math.round(+this.value*60)"></label>
+    <p>Edit your logged sets. Tap a set number for warm-up or delete. Empty sets are omitted.</p>
+    ${exerciseList()}${btn('Save changes','saveLog()','main wide')+btn('Discard changes','discardDraft(1)','wide link')}`
+}
+function saveLog(){
+  const {name,when,seconds,index}=draft,t=+new Date(when)
+  if(!name.trim()||!Number.isFinite(t)||!Number.isFinite(seconds)||seconds<0)return notice('Enter a name, date and valid duration.')
+  const ex=[]
+  for(const [n,sets,id,pair] of draft.ex){
+    let work=0
+    const saved=[]
+    for(const s of sets){
+      if(!String(s[0]).trim()&&!String(s[1]).trim())continue
+      if(!valid(s))return notice('Check pounds and reps for '+n+'. Use 0 lb for bodyweight.')
+      const order=s[4]?'W':String(++work)
+      saved.push([String(s[0]),String(s[1]),true,s[3],!!s[4],null,s[6]??s[3],s[7]?[s[7][0],order,...s[7].slice(2)]:null])
+    }
+    if(saved.length)ex.push([n,saved,id,!!pair])
   }
-  return rows
+  if(!ex.length)return notice('Keep at least one logged set, or delete the workout from History.')
+  const updated={...d.h[index],name:name.trim(),t,ex:normalizeLinks(ex),duration:seconds}
+  d.h[index]=updated;d.h.sort((a,b)=>b.t-a.t)
+  draft=null;save();go(1)
+  const log=$('#log'+d.h.indexOf(updated))
+  if(log){log.open=true;log.scrollIntoView({block:'start'})}
 }
-function drawOrder(){
-  const rows=blocks()
-  $('#ordering').innerHTML=rows.map((row,i)=>`<div class="orderrow" draggable="true" ondragstart="event.dataTransfer.setData('text/plain',${i}+'');dragIndex=${i}" ondragend="dragIndex=-1" ondragover="event.preventDefault()" ondrop="event.preventDefault();moveRow(dragIndex,${i});dragIndex=-1">
-   <span class="accent">⠿</span><div class="grow">${row.map(([n],k)=>`<div class="row"><b>${esc(n)}</b>${k>0?btn('Swap','swapInside('+i+','+k+')','link accent'):''}</div>`).join('')}</div>
-   <button aria-label="Move up" onclick="moveRow(${i},${i-1})" ${!i?'disabled':''}>↑</button>
-   <button aria-label="Move down" onclick="moveRow(${i},${i+1})" ${i===rows.length-1?'disabled':''}>↓</button></div>`).join('')
+function historyExercise(ex,i,history){
+  const [name,sets,,pair]=ex[i]
+  return `<div class="logLift">${ex.length>1?grip(i,name,history):'<b>'+esc(name)+'</b>'} <small>${group(name)}</small>
+    <span class="sub accent">${[groupInfo(ex,i),pair?'Two dumbbells · per hand':'',pairedSummary(name,sets,pair)].filter(Boolean).join(' · ')}</span>
+    <table class="results"><thead><tr><th>Set</th><th>${pair?'lb each':'lb'} × reps</th><th>1RM (lb)</th><th>Rest</th></tr></thead><tbody>
+    ${sets.map((s,j)=>`<tr><td>${s[4]?'<span class="warm">Warm-up</span>':j+1}</td>
+    <td>${esc(s[0])} × ${esc(s[1])}${pair?'<small>'+fmt(+s[0]*2)+' total</small>':''}</td>
+    <td>${estimate(s)?fmt(estimate(s))+(pair?' each<small>'+fmt(estimate(s,2))+' total</small>':''):'—'}</td>
+    <td>${(s[6]??s[3])!=null?restLabel(s[6]??s[3]):'—'}</td></tr>`).join('')}</tbody></table></div>`
 }
-let dragIndex=-1
-function swapInside(i,k){
-  const rows=blocks(),row=rows[i]
-  ;[row[k],row[k-1]]=[row[k-1],row[k]]
-  reorderState=rows.flat();drawOrder()
-}
-function moveRow(i,j){
-  const rows=blocks()
-  if(i<0||i>=rows.length||j<0||j>=rows.length)return
-  rows.splice(j,0,rows.splice(i,1)[0])
-  reorderState=rows.flat();drawOrder()
-}
-function historyExercise(ex,i){
-  const [name,sets]=ex[i]
-  return `<div class="logLift"><b>${esc(name)}</b> · ${group(name)}
-    <span class="sub accent">${[groupInfo(ex,i),liftSummary(name,sets)].filter(Boolean).join(' · ')}</span>
-    ${sets.map((s,j)=>`<div class="logrow"><span>${s[4]?'<span class="warm">Warm-up</span>':'Set '+(j+1)}</span><b>${esc(s[0])} × ${esc(s[1])}</b><span>${estimate(s)?fmt(estimate(s))+' lb':'—'}</span><small>${(s[6]??s[3])!=null?restLabel(s[6]??s[3]):'—'}</small></div>`).join('')}</div>`
-}
+
 function maxTable(){
   const values=new Map()
-  for(const w of d.h)for(const [name,sets] of w.ex){
-    const n=canonical(name),v=peak(sets)
+  for(const w of d.h)for(const [name,sets,,pair] of w.ex){
+    const n=canonical(name),v=peak(sets,pair?2:1)
     if(v>(values.get(n)||0))values.set(n,v)
   }
   return `<h2>Estimated 1RM</h2><article>${values.size?[...values].sort(([a],[b])=>a.localeCompare(b)).map(([n,v])=>`<div class="row hair"><div class="grow">${esc(n)}</div><b>${fmt(v)} lb</b></div>`).join(''):'<p>Log a weighted working set to see your estimates.</p>'}
-    <p>Best estimate per exercise. Epley uses weight × (1 + reps ÷ 30). Singles use the weight lifted. Warm-ups and zero-load sets are excluded. High-rep estimates are less reliable.</p></article>`
+    <p>Best estimate per exercise. Paired dumbbells use combined weight. Epley uses weight × (1 + reps ÷ 30). Singles use the weight lifted. Warm-ups and zero-load sets are excluded. High-rep estimates are less reliable.</p></article>`
 }
 function verticalSearch(id,value,names,callback){
   const host=$('#'+id)
@@ -669,9 +1014,9 @@ else if(page===11)html=journey()
 else if(page===2){
 let names=[...new Set(h.flatMap(w=>w.ex.filter(e=>e[1].some(z=>!z[4])).map(e=>e[0])))]
 if(!names.includes(choice))choice=names[0]
-let pts=h.flatMap(w=>{let s=w.ex.filter(e=>e[0]===choice).flatMap(e=>e[1]).filter(z=>!z[4]);return s.length?[[w.t,Math.max(...s.map(z=>+z[0]))]]:[]}).reverse()
+let pts=h.flatMap(w=>{let s=w.ex.filter(e=>e[0]===choice).flatMap(e=>e[1].filter(z=>!z[4]).map(z=>+z[0]*(e[3]?2:1)));return s.length?[[w.t,Math.max(...s)]]:[]}).reverse()
 html='<h1>Progress</h1><div class=tools>'+btn('Progress photos','allPhotos()')+btn('My goals','go(4)')+'</div>'+checkInCard()+bodyCard()+ratioCard()+'<h2>Heaviest set</h2>'+(pts.length?btn(esc(choice)+' ▾','progressSearch()','wide')+chart(pts,true):'<p>Complete a workout to track your lifting records.</p>')+maxTable()+'<div class=row><h2>Bodyweight</h2>'+btn('＋ Log weight','weigh()','link accent')+'</div>'+chart(d.b,false)
-}else html='<h1>Settings</h1>'+themeSettings()+'<h2>Rest timer</h2><article>Rest after each set<select onchange="d.sec=+this.value;save();document.querySelector(&quot;a[download]&quot;).href=backupLink()">'+[0,30,60,90,120,180,240,300].map(s=>'<option value='+s+' '+(s===d.sec?'selected':'')+'>'+(s?clock(s):'Off')+'</option>').join('')+'</select></article><h2>Workout data</h2>'+btn('Import CSV / TXT','go(7)','wide')+'<div class="tools">'+btn('Export CSV','downloadLog(&quot;csv&quot;)','wide')+btn('Export TXT','downloadLog(&quot;txt&quot;)','wide')+'</div>'+'<p>Logs, routines, goals and preferences are saved in this browser. Export a backup before clearing data. Photos stay separate and are not included.</p><a download="Repbook.json" href="'+backupLink()+'">Export backup</a><p>Restore a Repbook backup<input type=file accept=".json" onchange="restore(this.files[0])"></p>'
+}else html='<h1>Settings</h1>'+themeSettings()+settingsExtras()+'<h2>Rest timer</h2><article>Rest after each set<select onchange="d.sec=+this.value;save();document.querySelector(&quot;a[download]&quot;).href=backupLink()">'+[0,30,60,90,120,180,240,300].map(s=>'<option value='+s+' '+(s===d.sec?'selected':'')+'>'+(s?clock(s):'Off')+'</option>').join('')+'</select></article><h2>Workout data</h2>'+btn('Import CSV / TXT','go(7)','wide')+'<div class="tools">'+btn('Export CSV','downloadLog(&quot;csv&quot;)','wide')+btn('Export TXT','downloadLog(&quot;txt&quot;)','wide')+'</div>'+'<p>Logs, routines, goals and preferences are saved in this browser. Export a backup before clearing data. Photos stay separate and are not included.</p><a download="Repbook.json" href="'+backupLink()+'">Export backup</a><p>Restore a Repbook backup<input type=file accept=".json" onchange="restore(this.files[0])"></p>'
 $('main').innerHTML=html;tick()
 if(page===6)setupScroll()
 if(page===8||page===11)hydratePhotos()
@@ -765,7 +1110,7 @@ function exerciseNames(){
 function addExercise(index=-1,partner=-1){
   const names=exerciseNames()
   showPanel({title:index>=0?'Replace '+editing().ex[index][0]:'Add exercise',action:index>=0?'Replace exercise':'Add exercise',
-    detail:index>=0?'Completed sets stay under the original exercise. New sets keep rest and warm-up settings, with weights and reps cleared.':'',input:'Search or type a new exercise',
+    detail:index>=0&&draft?.log?'Logged sets will move to the new exercise.':index>=0?'Completed sets stay under the original exercise. New sets keep rest and warm-up settings, with weights and reps cleared.':'',input:'Search or type a new exercise',
     extra:'<select id="groupFilter" aria-label="Filter or assign muscle">'+options(['All muscles',...groups])+'</select><div id="suggestions"></div><p>For a new exercise, pick its muscle above.</p>',
     accept:name=>{
       if(!name)return 'Type a name or pick an exercise below.'
@@ -875,10 +1220,10 @@ function historyList(records){
     const i=d.h.indexOf(w)
     return `<article><details id="log${i}"><summary><b>${esc(w.name)}</b> · ${day(w.t)}, ${new Date(w.t).getFullYear()}${w.duration?' · '+Math.max(1,Math.round(w.duration/60))+' min':''}
     ${badges(w.ex.map(e=>e[0]))}</summary>
-    <p>Weight × reps · Est. 1RM · Rest</p>
-    ${w.ex.map((_,k)=>historyExercise(w.ex,k)).join('')}
-    ${w.ex.length>1?btn('Reorder','openOrder('+i+')','link accent'):''}
-    ${btn('Repeat','repeat('+i+')')}${btn('Delete','del('+i+')','link danger')}</details></article>`
+
+    ${w.ex.map((_,k)=>historyExercise(w.ex,k,i)).join('')}
+    ${w.ex.length>1?'<p>Hold ⠿ and drag to reorder.</p>':''}
+    ${btn('Edit workout','editLog('+i+')')} ${btn('Repeat','repeat('+i+')')}${btn('Delete','del('+i+')','link danger')}</details></article>`
   }).join('')
 }
 function historyPage(){
@@ -1071,10 +1416,10 @@ function bodyCard(){
 }
 function relativeData(){
   const lifts=new Map()
-  for(const w of d.h)for(const [name,sets] of w.ex){
+  for(const w of d.h)for(const [name,sets,,pair] of w.ex){
     const n=canonical(name)
     if(!isCompound(n))continue
-    for(const s of sets)if(!s[4]&&(bodyLift(n)||+s[0]>0))lifts.set(n,Math.max(lifts.get(n)||0,+s[0]))
+    for(const s of sets)if(!s[4]&&(bodyLift(n)||+s[0]>0))lifts.set(n,Math.max(lifts.get(n)||0,+s[0]*(pair?2:1)))
   }
   return lifts
 }
@@ -1091,7 +1436,7 @@ function ratioCard(){
   const bw=d.b.at(-1)?.[1]
   const lifts=relativeData()
   return `<article><div class="row"><b>Strength by bodyweight</b>${btn('Log weight','weigh()','link accent')}</div>
-    ${bw?`<p>Best working set ÷ latest bodyweight (${fmt(bw)} lb). Dips and pull-ups include bodyweight plus added load. Other lifts use the weight entered.</p>
+    ${bw?`<p>Best working set ÷ latest bodyweight (${fmt(bw)} lb). Dips and pull-ups include bodyweight plus added load. Paired dumbbells use the combined load.</p>
       ${[...lifts].map(([n,weight])=>`<div class="row hair"><div class="grow">${esc(n)}<small class="sub">${bodyLift(n)?'BW + ':''}${fmt(weight)} lb</small></div><b class="accent">${ratio(n,weight)}</b></div>`).join('')||'<small>Record a compound lift to see your first ratio.</small>'}`:'<p>Log your bodyweight to see how much you lift relative to it.</p>'}</article>`
 }
 function liftSummary(n,sets){
@@ -1246,7 +1591,7 @@ let goalIndex=0,selectedFlag=-1
 function bestFor(name){
   let best=0
   const k=key(canonical(name))
-  for(const w of d.h)for(const [n,sets] of w.ex)if(key(canonical(n))===k)for(const s of sets)if(!s[4])best=Math.max(best,+s[0])
+  for(const w of d.h)for(const [n,sets,,pair] of w.ex)if(key(canonical(n))===k)for(const s of sets)if(!s[4])best=Math.max(best,+s[0]*(pair?2:1))
   return best
 }
 const round=n=>+n.toFixed(2)
@@ -1268,12 +1613,13 @@ function goalForm(i=-1){
     <div class="vlist" id="goalResults"></div>
     <div class="row"><label class="grow">Starting PR (lb)<input id="goalStart" inputmode="decimal" value="${suggested.start}"></label>
     <label class="grow">Target (lb)<input id="goalTarget" inputmode="decimal" value="${suggested.target}"></label></div>
-    <p>Your marker tracks the heaviest logged set, or your starting PR if higher. No estimated max.</p>`,
+    <label>Road style<select id="trail">${options(trails,trails[trailIndex(previous,i<0?d.goals.length:i)])}</select></label>
+    <p>Use combined pounds for paired dumbbells. Your marker tracks the heaviest logged set, or your starting PR if higher. No estimated max.</p>`,
     accept:()=>{
       const name=canonical($('#goalName').value),start=+$('#goalStart').value,target=+$('#goalTarget').value
       if(!name||!$('#goalStart').value.trim()||!Number.isFinite(start)||start<0||!Number.isFinite(target)||target-start<.1||target>100000)return 'Choose an exercise and enter a target above your starting weight.'
       const index=i<0?d.goals.length:i
-      d.goals[index]={name,start:round(start),target:round(target)}
+      d.goals[index]={name,start:round(start),target:round(target),trail:$('#trail').selectedIndex??index%trails.length}
       save();selectGoal(index)
     }})
 }
@@ -1292,23 +1638,23 @@ function goalPage(){
   const sampleMode=!d.goals.length,g=activeGoal(),stops=milestones(g),actual=sampleMode?g.start:Math.max(g.start,bestFor(g.name))
   const left=Math.max(0,g.target-actual),next=stops.find(x=>x>actual),achieved=!left
   const fraction=Math.min(1,(actual-g.start)/(g.target-g.start))
-  const choices=d.goals.map((e,i)=>btn(esc(e.name)+' · '+fmt(e.target),'selectGoal('+i+')',goalIndex===i?'main':'')).join('')
+  const choices=d.goals.map((e,i)=>btn('<span>'+esc(e.name)+'</span><strong>'+fmt(e.target)+' lb</strong>','selectGoal('+i+')',goalIndex===i?'main':'')).join('')
   return `<div class="row"><h1>Goals</h1>${btn('＋ New goal','goalForm()','link accent')}</div>
-  ${sampleMode?'<p>Preview your first goal. Confirm or change the starting weight and target to begin tracking.</p>'+btn('Set up bench goal','goalForm()','main wide'):'<div class="strip">'+choices+'</div>'}
+  ${sampleMode?'<p>Preview your first goal. Confirm or change the starting weight and target to begin tracking.</p>'+btn('Set up bench goal','goalForm()','main wide'):'<div class="goalTabs">'+choices+'</div>'}
   <article class="map"><div class="maphead">
   <div class="row"><span class="upper">${sampleMode?'Preview':achieved?'Goal reached':'Strength goal'} · ${group(g.name)}</span><b>${Math.floor(fraction*100)}%</b></div>
   <h2>${esc(g.name)} · Road to ${fmt(g.target)}</h2>
   <div class="row"><strong>${fmt(actual)} lb</strong><small>${achieved?'Summit reached':fmt(left)+' lb to go'}</small></div>
   <p>${next?'Next checkpoint · '+fmt(next)+' lb':'All checkpoints reached'}</p></div>
-  ${drawRoad(stops,actual)}
+  ${drawRoad(stops,actual,trailIndex(g,goalIndex))}
   <div class="mapfoot"><div class="upper">Checkpoint guide</div>
   <p aria-live="polite" id="flagDetail">Tap a marker to see its milestone.</p>
   <div class="strip">${stops.map((x,i)=>btn((x<=actual?'✓ ':'')+fmt(x)+' lb','inspectFlag('+i+')',x<=actual?'main':'')).join('')}</div></div></article>
   ${sampleMode?'':'<div class="tools">'+btn('Edit goal','goalForm(goalIndex)')+btn('Remove goal','deleteGoal()','link danger')+'</div><p>Your best logged weight moves your marker. The percentage measures the distance from your starting PR to your target.</p>'}`
 }
-function drawRoad(stops,actual){
+function drawRoad(stops,actual,style=0){
   const end=stops.length-1
-  const point=f=>[Math.round(180-102*Math.cos(3*Math.PI*f)),Math.round(398-314*f)]
+  const point=f=>[Math.round(180-102*Math.cos([3,5,3,5][style]*Math.PI*f+[0,0,.82,-.66][style]*Math.sin(2*Math.PI*f))),Math.round(398-314*f)]
   const loc=stops.findIndex(x=>x>actual)
   const pos=loc===-1?1:(loc-1+(actual-stops[loc-1])/(stops[loc]-stops[loc-1]))/end
   const [x,y]=point(pos)
@@ -1323,22 +1669,22 @@ function drawRoad(stops,actual){
   const line=f=>Array.from({length:101},(_,i)=>point(i*f/100).join(',')).join(' ')
   const pine=(u,v,s)=>`<g transform="translate(${u} ${v}) scale(${s})"><ellipse rx="13" ry="5" fill="#121125" opacity=".6"/><path d="M-2 0v-11h4V0" fill="#837394"/><path d="M0-38l-10 20h5L-14-6h28L5-18h5Z" fill="#393959"/><path d="M0-38l-10 20h5L-14-6h14z" fill="#6a668c"/><path d="M0-38l-6 12 6-3 5 3Z" fill="#c7bfdf"/></g>`
   return `<svg viewBox="0 0 360 440" role="img" aria-label="Winding strength trail from ${stops[0]} to ${stops[end]} pounds. Current best ${actual} pounds">
-  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171629"/><stop offset=".3" stop-color="var(--tint)"/><stop offset="1" stop-color="#0e1021"/></linearGradient>
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${['#171629','#8c355e','#225283','#220d45'][style]}"/><stop offset=".3" stop-color="${['var(--tint)','#ffaf69','#84e0ea','#cb51ec'][style]}"/><stop offset="1" stop-color="#0e1021"/></linearGradient>
   <linearGradient id="land" x2=".2" y2="1"><stop stop-color="#403951"/><stop offset="1" stop-color="#222236"/></linearGradient></defs>
   <rect width="360" height="440" fill="url(#sky)"/>
   <circle cx="59" cy="50" r="32" fill="var(--soft)" opacity=".1"/><circle cx="59" cy="50" r="22" fill="#fff0c8"/>
   ${Array.from({length:30},(_,i)=>`<circle cx="${(i*73+23)%358}" cy="${(i*i*7+9)%77}" r="${i%4===0?1.5:.7}" fill="#eee7ff"/>`).join('')}
-  <path d="M0 95L44 61l31 25 55-70 51 57 30-32 49 61 59-79 41 51v79H0Z" fill="#575274"/>
+  ${style?scenery(style):`<path d="M0 95L44 61l31 25 55-70 51 57 30-32 49 61 59-79 41 51v79H0Z" fill="#575274"/>
   <path d="M96 59l34-43 31 35-24-11-5 12-9-14zm202-8 21-28 23 29-22-11-5 7-2-7Z" fill="#cac8e3"/>
   <path d="M0 86l34 12 39-19 29 13 52-34 61 52 45-38 50 5 50-28v391H0Z" fill="url(#land)"/>
   <path d="M-10 239Q52 175 131 219T266 209T380 180M-20 308Q65 225 163 275T385 232M-10 374Q91 308 214 349T380 317" stroke="#635a78" stroke-width="2" opacity=".32" fill="none"/>
   <path d="M360 242q-71 4-64 70t-80 72q-54 7-79 56h98q17-21 59-27t66-40Z" fill="#253559" stroke="#44537a" stroke-width="3"/>
   <path d="M314 300h25m-17 6h10m-75 93h34m-17 7h12m-93 18h26" stroke="#677fa5" stroke-width="2" stroke-linecap="round"/>
-  ${[[23,167,.8],[45,146,1],[82,124,.7],[18,305,1.1],[39,286,.65],[110,283,1],[137,267,.65],[273,181,.9],[300,198,.7],[327,165,1.2],[336,130,.7],[311,427,1],[338,417,1.4],[26,426,.9],[53,432,.6]].map(a=>pine(...a)).join('')}
+  ${[[23,167,.8],[45,146,1],[82,124,.7],[18,305,1.1],[39,286,.65],[110,283,1],[137,267,.65],[273,181,.9],[300,198,.7],[327,165,1.2],[336,130,.7],[311,427,1],[338,417,1.4],[26,426,.9],[53,432,.6]].map(a=>pine(...a)).join('')}`}
   <g stroke-linecap="round" stroke-linejoin="round" fill="none">
   <polyline points="${line(1)}" stroke="#121221" stroke-width="22"/>
-  <polyline points="${line(1)}" stroke="#67637b" stroke-width="15"/>
-  <polyline points="${line(1)}" stroke="#cfcadd" stroke-width="2.5" stroke-dasharray="2 7"/>
+  <polyline points="${line(1)}" stroke="${['#67637b','#ac6945','#388eaf','#9649c6'][style]}" stroke-width="15"/>
+  <polyline points="${line(1)}" stroke="#cfcadd" stroke-width="2.5" stroke-dasharray="${['2 7','9 5','1 6','16 3'][style]}"/>
   <polyline points="${line(pos)}" stroke="var(--strong)" stroke-width="14"/>
   <polyline points="${line(pos)}" stroke="var(--soft)" stroke-width="3"/></g>
   ${stops.map((v,i)=>{
@@ -1420,7 +1766,11 @@ async function takePictures(input,face){
   label.firstChild.textContent='Saving…'
   try{
     const images=[]
-    for(const file of files)images.push(await shrink(file,face))
+    if(face){
+      const cropped=await cropAvatar(files[0])
+      if(!cropped)return
+      images.push(cropped)
+    }else for(const file of files)images.push(await shrink(file,false))
     const stamp=now()
     await pictures('readwrite',store=>{images.forEach((data,i)=>store.put(data,face?'avatar':m+'-'+stamp+'-'+i))})
     await loadPictures()
@@ -1458,9 +1808,9 @@ function album(){
   const subset=photos.filter(id=>galleryFilter==='all'||id.startsWith(galleryFilter+'-'))
   return `<div class="row"><h1>Progress photos</h1>${btn('Profile','go(5)','link accent')}</div>
    ${btn('View journey','go(11)','wide main')}<article><div class="upper">Month-end check-in</div>
-   <div class="row"><button aria-label="Previous photo month" onclick="movePhoto(-1)">‹</button><input type="month" aria-label="Photo month" value="${photoMonth}" onchange="choosePhotoMonth(this.value)"><button aria-label="Next photo month" onclick="movePhoto(1)">›</button></div>
+   <div class="photoMonth"><button aria-label="Previous photo month" onclick="movePhoto(-1)">‹</button><input type="month" aria-label="Photo month" value="${photoMonth}" onchange="choosePhotoMonth(this.value)"><button aria-label="Next photo month" onclick="movePhoto(1)">›</button></div>
    ${uploadControl('Add photos for '+monthName(localDate(photoMonth+'-01')))}
-   <p>Stored only in this browser. Keep your originals. Photos are separate from the workout backup and clearing site data removes them.</p></article>
+   <p>Photos stay on this device and are excluded from workout backups. Keep your originals.</p></article>
    ${photoLoadError?'<p class="danger">Photo storage is unavailable here. Open Repbook in a browser with storage enabled.</p>':''}
    <div class="range">${btn('Selected month','showPhotos(photoMonth)',galleryFilter!=='all'?'active':'')}${btn('All photos','allPhotos()',galleryFilter==='all'?'active':'')}</div>
    ${subset.length?'<div class="gallery">'+subset.map(id=>`<button onclick="viewPhoto(${photos.indexOf(id)})"><img data-photo="${id}" alt="Progress photo"><b>${monthName(localDate(id.slice(0,7)+'-01'))}</b></button>`).join('')+'</div>':'<p>No photos here yet. Choose a month and add your first check-in.</p>'}`
@@ -1485,10 +1835,11 @@ function profile(){
   for(const w of d.h){
     duration+=w.duration||0
     weeks.add(weekOf(w.t))
-    for(const [n,sets] of w.ex){
+    for(const [n,sets,,pair] of w.ex){
       const g=group(n),name=canonical(n)
       split.set(g,(split.get(g)||0)+sets.length)
-      for(const [lb,r,,,warm] of sets){
+      for(const [raw,r,,,warm] of sets){
+        const lb=+raw*(pair?2:1)
         count++;reps+=+r;volume+=+lb*+r
         if(warm)continue
         const prev=records.get(name)
@@ -1531,10 +1882,10 @@ function finish(){
     extra:ready?'<label class="include"><input id="include" type="checkbox" '+(!checked&&!a.planned?'checked':'')+'>Include '+ready+' unchecked '+(ready===1?'set':'sets')+' with weight and reps</label>':'',
     accept:()=>{
       const include=$('#include')?.checked
-      const ex=normalizeLinks(a.ex.map(([name,sets,id],i)=>[name,sets.flatMap((z,j)=>valid(z)&&(z[2]||include)?[[String(z[0]),String(z[1]),true,z[3]??null,!!z[4],null,restTime(a.ex,i,j)]]:[]),id]).filter(e=>e[1].length))
+      const ex=normalizeLinks(a.ex.map(([name,sets,id,pair],i)=>[name,sets.flatMap((z,j)=>valid(z)&&(z[2]||include)?[[String(z[0]),String(z[1]),true,z[3]??null,!!z[4],null,restTime(a.ex,i,j)]]:[]),id,!!pair]).filter(e=>e[1].length))
       if(!ex.length)return 'Include the unchecked sets or return to the workout to check off a set.'
       d.h.unshift({...a,ex,duration:(now()-a.t)/1000});d.h.sort((w,v)=>v.t-w.t)
-      d.a=null;d.until=0;save();go(1)
+      d.a=null;d.until=0;restBanner=false;save();go(1)
     }})
 }
 function discard(){
@@ -1559,8 +1910,125 @@ async function restore(f){
     ask('Restore backup?','This replaces the current data with '+x.h.length+' workouts and '+x.r.length+' routines from the backup.','Restore backup',()=>{d=prepare(x);save();go(0)})
   }catch{notice('This file is not a valid Repbook backup.')}
 }
-function tick(){let t=Math.ceil((d.until-now())/1000);$('#rest').innerHTML=t>0?'<section>Rest '+clock(t)+btn('+15s','d.until+=15000;save();tick()')+btn('Skip','d.until=0;save();tick()')+'</section>':'';if($('#elapsed'))$('#elapsed').textContent=clock(Math.floor((now()-d.a.t)/1000))+' elapsed · '+d.a.ex.flatMap(e=>e[1]).filter(s=>s[2]).length+' sets complete'}
-prepare(d);render();setupViewport();setInterval(tick,1000)
+
+let restKey='',chimeContext,restBanner=false
+function nativeBridge(){return globalThis.webkit?.messageHandlers?.repbook}
+function reportAlerts(msg){const p=$('#alertHelp');if(p)p.textContent=msg}
+function appleNotice(granted){
+  d.alerts=!!granted;save();restKey='';tick()
+  if(page===3){render();reportAlerts(granted?'Local notifications enabled.':'Enable notifications in iPhone Settings for Repbook.')}
+}
+async function toggleAlerts(){
+  if(d.alerts){d.alerts=false;save();render();return}
+  if(nativeBridge()){nativeBridge().postMessage({action:'permission'});return}
+  try{
+    if(!('Notification' in globalThis))throw Error()
+    d.alerts=await Notification.requestPermission()==='granted'
+    save();render()
+    reportAlerts(d.alerts?'Notifications enabled. Keep Repbook open for on-time alerts.':'Notifications are blocked. Check browser permissions.')
+  }catch{reportAlerts('Notifications unavailable here. In-app banners and sound still work.')}
+}
+function unlockAudio(){
+  if((nativeBridge()&&d.alerts)||d.chime===false)return
+  try{
+    const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
+    if(Audio){
+      chimeContext??=new Audio()
+      if(chimeContext.state==='suspended')chimeContext.resume().catch(()=>{})
+    }
+  }catch{}
+}
+async function sendWebAlert(){
+  if(!d.alerts||globalThis.Notification?.permission!=='granted')return
+  const title='Rest complete',options={body:'Ready for your next set.',tag:'repbook-rest'}
+  try{
+    const registration=await globalThis.navigator?.serviceWorker?.getRegistration()
+    if(registration?.active&&registration.showNotification){await registration.showNotification(title,options);return}
+    new Notification(title,options)
+  }catch{reportAlerts('System notification unavailable. In-app alerts are still on.')}
+}
+function playEnd(){
+  restBanner=true
+  if(nativeBridge()&&d.alerts)return
+  if(!nativeBridge())sendWebAlert()
+  if(d.chime===false)return
+  try{
+    const ctx=chimeContext
+    if(ctx)for(const [i,hz] of [660,880].entries()){
+      const osc=ctx.createOscillator(),vol=ctx.createGain(),t=ctx.currentTime+.18*i
+      osc.frequency.value=hz;vol.gain.setValueAtTime(.0001,t)
+      vol.gain.exponentialRampToValueAtTime(.16,t+.02);vol.gain.exponentialRampToValueAtTime(.0001,t+.35)
+      osc.connect(vol);vol.connect(ctx.destination);osc.start(t);osc.stop(t+.36)
+    }
+  }catch{}
+}
+function setRemaining(seconds){
+  if(!d.a||!d.until)return
+  const deadline=now()+Math.max(0,seconds)*1000
+  const current=d.a.ex.flatMap(e=>e[1]).find(s=>s[5]&&s[5]===d.timerId)
+  if(current)current[6]=Math.max(0,Math.round((deadline-current[5])/1000))
+  d.until=deadline;save();tick()
+}
+function nudge(delta){
+  if(d.until)setRemaining((d.until-now())/1000+delta)
+}
+function editRemaining(){
+  const id=d.timerId
+  showPanel({title:'Adjust rest',input:'Time remaining in seconds or m:ss',initial:clock(Math.max(0,Math.ceil((d.until-now())/1000))),action:'Set time left',
+    accept:v=>{
+      if(!d.until||d.timerId!==id)return 'This rest has ended. Close to continue.'
+      const n=/^\d+$/.test(v)?+v:/^\d+:[0-5]\d$/.test(v)?+v.split(':')[0]*60+Number(v.slice(-2)):NaN
+      if(!Number.isInteger(n)||n>3600)return 'Enter up to 60 minutes.'
+      setRemaining(n)
+    }})
+  field.select?.()
+}
+function endRest(){
+  d.until=0;restBanner=false;save();tick()
+}
+function tick(){
+  const t=Math.ceil((d.until-now())/1000)
+  updateBar(t)
+  const host=$('#rest'),expired=!!d.until&&t<=0
+  if(t>0){
+    restBanner=false
+    if(!$('#restClock')||!host.innerHTML.includes('restClock')){
+      host.innerHTML=`<div class="restBar">
+      <button aria-label="Edit remaining rest time" onclick="editRemaining()" class="timeLeft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/></svg><b id="restClock">${clock(t)}</b></button>
+      ${btn('−15s','nudge(-15)')+btn('+15s','nudge(15)')+btn('Skip','endRest()')}</div>`
+    }
+    const el=$('#restClock');if(el)el.textContent=clock(t)
+  }else{
+    if(d.until>0){
+      if(d.a&&now()-d.until<300000)playEnd()
+      d.until=0;save()
+    }
+    const html=restBanner&&d.a?'<div role="status" class="restBar"><b>Rest complete</b>'+btn('Dismiss','endRest()')+'</div>':''
+    if((html&&!host.innerHTML.includes('Rest complete'))||(!html&&host.innerHTML))host.innerHTML=html
+  }
+  if(nativeBridge()){
+    const payload={action:'timer',started:d.until?d.timerId:0,accentRGB:timerAccent(),deadline:d.until||0,notify:!!d.alerts,sound:d.chime!==false}
+    const id=JSON.stringify(payload)
+    if(restKey!==id){restKey=id;nativeBridge().postMessage({...payload,expired})}
+  }
+  if($('#elapsed')&&d.a)$('#elapsed').textContent=clock(Math.floor((now()-d.a.t)/1000))+' elapsed · '+d.a.ex.flatMap(e=>e[1]).filter(s=>s[2]).length+' sets complete'
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('pageshow',tick)
+  document.addEventListener('visibilitychange',tick)
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[download]')
+    if(!a||!nativeBridge())return
+    e.preventDefault()
+    fetch(a.href).then(r=>r.blob()).then(blob=>{
+      const reader=new FileReader()
+      reader.onload=()=>nativeBridge().postMessage({action:'share',file:a.download,data:reader.result.split(',')[1]})
+      reader.readAsDataURL(blob)
+    }).catch(()=>notice('Could not export this file.'))
+  })
+}
+
+prepare(d);render();setupViewport();if(typeof window!=='undefined')setupDrag();setInterval(tick,250)
 loadPictures().then(()=>{if([5,8,11].includes(page)&&!dialog.open)render()})
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
